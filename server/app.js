@@ -4,6 +4,7 @@ const healthRoutes = require('./routes/health.routes');
 const authRoutes = require('./routes/auth.routes');
 const buildingRoutes = require('./routes/buildings.routes');
 const elevatorRoutes = require('./routes/elevators.routes');
+const technicianRoutes = require('./routes/technicians.routes');
 const { notFound, errorHandler } = require('./middlewares/error.middleware');
 
 const app = express();
@@ -15,6 +16,7 @@ app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/buildings', buildingRoutes);
 app.use('/api/elevators', elevatorRoutes);
+app.use('/api/technicians', technicianRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
