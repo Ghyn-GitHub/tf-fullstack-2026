@@ -3,6 +3,7 @@ const { Building, Elevator } = require('../models/sql');
 const HttpError = require('../utils/HttpError');
 const parseId = require('../utils/parseId');
 const { getPagination, formatPage } = require('../utils/pagination');
+const pickFields = require('../utils/pickFields');
 
 const BUILDING_FIELDS = [
   'name',
@@ -12,17 +13,6 @@ const BUILDING_FIELDS = [
   'contactPhone',
 ];
 const SORT_FIELDS = ['name', 'postalCode', 'createdAt'];
-
-// Copia solo los campos permitidos y quita los espacios de los extremos
-const pickBuildingData = (body = {}) =>
-  Object.fromEntries(
-    BUILDING_FIELDS.filter((field) => body[field] !== undefined).map(
-      (field) => [
-        field,
-        typeof body[field] === 'string' ? body[field].trim() : body[field],
-      ],
-    ),
-  );
 
 const findBuildingOr404 = async (id, options = {}) => {
   const building = await Building.findByPk(parseId(id), options);
@@ -73,14 +63,14 @@ const getBuildingById = async (req, res) => {
 };
 
 const createBuilding = async (req, res) => {
-  const building = await Building.create(pickBuildingData(req.body));
+  const building = await Building.create(pickFields(req.body, BUILDING_FIELDS));
   res.status(201).json(building);
 };
 
 const updateBuilding = async (req, res) => {
   const building = await findBuildingOr404(req.params.id);
 
-  building.set(pickBuildingData(req.body));
+  building.set(pickFields(req.body, BUILDING_FIELDS));
   await building.save();
 
   res.status(200).json(building);

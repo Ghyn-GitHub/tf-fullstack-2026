@@ -3,6 +3,7 @@ const cors = require('cors');
 const healthRoutes = require('./routes/health.routes');
 const authRoutes = require('./routes/auth.routes');
 const buildingRoutes = require('./routes/buildings.routes');
+const elevatorRoutes = require('./routes/elevators.routes');
 const { notFound, errorHandler } = require('./middlewares/error.middleware');
 
 const app = express();
@@ -13,6 +14,7 @@ app.use(express.json());
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/buildings', buildingRoutes);
+app.use('/api/elevators', elevatorRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
