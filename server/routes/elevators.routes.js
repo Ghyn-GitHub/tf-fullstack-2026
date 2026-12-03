@@ -5,6 +5,7 @@ const {
   createElevator,
   updateElevator,
   deleteElevator,
+  getElevatorHistory,
 } = require('../controllers/elevators.controller');
 const { requireAdmin } = require('../middlewares/auth.middleware');
 
@@ -17,5 +18,6 @@ router.get('/:id', getElevatorById);
 router.post('/', createElevator);
 router.put('/:id', updateElevator);
 router.delete('/:id', deleteElevator);
+router.get('/:id/history', getElevatorHistory);
 
 module.exports = router;

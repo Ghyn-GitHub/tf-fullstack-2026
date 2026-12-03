@@ -74,7 +74,13 @@ const errorHandler = (err, req, res, next) => {
   }
 
   const message = status >= 500 ? 'Error interno del servidor' : err.message;
-  res.status(status).json({ message });
+  const body = { message };
+
+  if (status < 500 && err.errors) {
+    body.errors = err.errors;
+  }
+
+  res.status(status).json(body);
 };
 
 module.exports = { notFound, errorHandler };

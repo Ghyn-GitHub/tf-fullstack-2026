@@ -4,6 +4,8 @@ const HttpError = require('../utils/HttpError');
 const parseId = require('../utils/parseId');
 const pickFields = require('../utils/pickFields');
 const { getPagination, formatPage } = require('../utils/pagination');
+const { Report } = require('../models/mongo');
+const { isOrderOverdue } = require('../utils/dates');
 
 const ELEVATOR_FIELDS = ['buildingId', 'code', 'type', 'manufacturer', 'model'];
 const ELEVATOR_TYPES = ['electric', 'hydraulic'];
@@ -112,10 +114,60 @@ const deleteElevator = async (req, res) => {
   res.status(204).end();
 };
 
+const getElevatorHistory = async (req, res) => {
+  const elevator = await findElevatorOr404(req.params.id, {
+    include: BUILDING_SUMMARY,
+  });
+  const { page, limit, offset } = getPagination(req.query);
+
+  const result = await WorkOrder.findAndCountAll({
+    where: { elevatorId: elevator.id },
+    include: { association: 'technician', attributes: ['id', 'name'] },
+    limit,
+    offset,
+    order: [
+      ['scheduledDate', 'DESC'],
+      ['id', 'DESC'],
+    ],
+  });
+
+  // Una sola consulta a MongoDB para los partes de todas las órdenes de la página
+  const orderIds = result.rows.map((order) => order.id);
+  const reports = await Report.find(
+    { workOrderId: { $in: orderIds } },
+    { workOrderId: 1, submittedAt: 1, 'templateSnapshot.name': 1 },
+  ).lean();
+  const reportsByOrder = new Map(
+    reports.map((report) => [report.workOrderId, report]),
+  );
+
+  const orders = result.rows.map((order) => {
+    const report = reportsByOrder.get(order.id);
+
+    return {
+      ...order.toJSON(),
+      isOverdue: isOrderOverdue(order),
+      report: report
+        ? {
+            id: report._id,
+            submittedAt: report.submittedAt,
+            templateName: report.templateSnapshot.name,
+          }
+        : null,
+    };
+  });
+
+  res.status(200).json({
+    elevator,
+    ...formatPage({ count: result.count, rows: orders }, { page, limit }),
+  });
+};
+
 module.exports = {
   getElevators,
   getElevatorById,
   createElevator,
   updateElevator,
   deleteElevator,
+  getElevatorHistory,
 };
