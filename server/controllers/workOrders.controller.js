@@ -3,7 +3,7 @@ const { Elevator, User, WorkOrder } = require('../models/sql');
 const HttpError = require('../utils/HttpError');
 const parseId = require('../utils/parseId');
 const { getPagination, formatPage } = require('../utils/pagination');
-const { getToday } = require('../utils/dates');
+const { getToday, isOrderOverdue } = require('../utils/dates');
 const pickFields = require('../utils/pickFields');
 
 const ORDER_TYPES = ['preventive', 'breakdown'];
@@ -32,7 +32,7 @@ const ORDER_INCLUDE = [
 // Añade isOverdue: la fecha ya ha pasado y la orden no está completada
 const formatOrder = (order) => ({
   ...order.toJSON(),
-  isOverdue: order.status !== 'completed' && order.scheduledDate < getToday(),
+  isOverdue: isOrderOverdue(order),
 });
 
 const findOrderOr404 = async (id, options = {}) => {

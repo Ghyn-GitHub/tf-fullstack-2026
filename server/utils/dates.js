@@ -4,4 +4,8 @@ const TIME_ZONE = 'Europe/Madrid';
 const getToday = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(new Date());
 
-module.exports = { getToday };
+// Una orden está atrasada si su fecha ya ha pasado y no está completada
+const isOrderOverdue = (order) =>
+  order.status !== 'completed' && order.scheduledDate < getToday();
+
+module.exports = { getToday, isOrderOverdue };
