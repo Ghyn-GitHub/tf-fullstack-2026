@@ -1,8 +1,8 @@
 function DashboardPage() {
   return (
-    <main>
-      <h1>Panel de control</h1>
-    </main>
+    <section>
+      <h1 className="text-2xl font-bold">Panel de control</h1>
+    </section>
   );
 }
 
