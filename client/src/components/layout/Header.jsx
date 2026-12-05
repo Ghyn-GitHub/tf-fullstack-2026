@@ -6,6 +6,7 @@ const NAV_LINKS = [
   { to: '/', label: 'Panel', end: true },
   { to: '/buildings', label: 'Edificios' },
   { to: '/elevators', label: 'Ascensores' },
+  { to: '/technicians', label: 'Técnicos' },
 ];
 
 const navLinkClass = ({ isActive }) =>
