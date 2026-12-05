@@ -5,6 +5,7 @@ import { useAuth } from '../../hooks/useAuth';
 const NAV_LINKS = [
   { to: '/', label: 'Panel', end: true },
   { to: '/buildings', label: 'Edificios' },
+  { to: '/elevators', label: 'Ascensores' },
 ];
 
 const navLinkClass = ({ isActive }) =>
