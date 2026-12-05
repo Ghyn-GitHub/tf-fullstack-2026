@@ -6,11 +6,7 @@ import {
   deleteBuilding,
   getBuildingById,
 } from '../../services/buildings.service';
-
-const ELEVATOR_TYPE_LABELS = {
-  electric: 'Eléctrico',
-  hydraulic: 'Hidráulico',
-};
+import { ELEVATOR_TYPE_LABELS } from '../../utils/labels';
 
 function BackLink() {
   return (
