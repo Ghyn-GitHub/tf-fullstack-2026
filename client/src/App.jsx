@@ -10,6 +10,9 @@ import BuildingEditPage from './pages/buildings/BuildingEditPage';
 import ElevatorsPage from './pages/elevators/ElevatorsPage';
 import ElevatorCreatePage from './pages/elevators/ElevatorCreatePage';
 import ElevatorEditPage from './pages/elevators/ElevatorEditPage';
+import TechniciansPage from './pages/technicians/TechniciansPage';
+import TechnicianCreatePage from './pages/technicians/TechnicianCreatePage';
+import TechnicianEditPage from './pages/technicians/TechnicianEditPage';
 
 function App() {
   return (
@@ -29,6 +32,12 @@ function App() {
             element={<ElevatorCreatePage />}
           />
           <Route path="/elevators/:id/edit" element={<ElevatorEditPage />} />
+          <Route path="/technicians" element={<TechniciansPage />} />
+          <Route path="/technicians/new" element={<TechnicianCreatePage />} />
+          <Route
+            path="/technicians/:id/edit"
+            element={<TechnicianEditPage />}
+          />
         </Route>
       </Route>
 
