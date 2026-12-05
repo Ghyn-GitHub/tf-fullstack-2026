@@ -7,6 +7,7 @@ import BuildingsPage from './pages/buildings/BuildingsPage';
 import BuildingCreatePage from './pages/buildings/BuildingCreatePage';
 import BuildingDetailPage from './pages/buildings/BuildingDetailPage';
 import BuildingEditPage from './pages/buildings/BuildingEditPage';
+import ElevatorsPage from './pages/elevators/ElevatorsPage';
 import ElevatorCreatePage from './pages/elevators/ElevatorCreatePage';
 import ElevatorEditPage from './pages/elevators/ElevatorEditPage';
 
@@ -22,6 +23,7 @@ function App() {
           <Route path="/buildings/new" element={<BuildingCreatePage />} />
           <Route path="/buildings/:id" element={<BuildingDetailPage />} />
           <Route path="/buildings/:id/edit" element={<BuildingEditPage />} />
+          <Route path="/elevators" element={<ElevatorsPage />} />
           <Route
             path="/buildings/:buildingId/elevators/new"
             element={<ElevatorCreatePage />}
