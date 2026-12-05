@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AuthContext } from './AuthContext';
-import { TOKEN_KEY } from '../services/api';
+import { TOKEN_KEY, setOnUnauthorized } from '../services/api';
 import * as authService from '../services/auth.service';
 
 export function AuthProvider({ children }) {
@@ -8,6 +8,11 @@ export function AuthProvider({ children }) {
   const [isLoading, setIsLoading] = useState(() =>
     Boolean(localStorage.getItem(TOKEN_KEY)),
   );
+
+  useEffect(() => {
+    setOnUnauthorized(() => setUser(null));
+    return () => setOnUnauthorized(null);
+  }, []);
 
   useEffect(() => {
     if (!localStorage.getItem(TOKEN_KEY)) {
