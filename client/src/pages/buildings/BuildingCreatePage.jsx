@@ -6,8 +6,8 @@ function BuildingCreatePage() {
   const navigate = useNavigate();
 
   const handleSubmit = async (values) => {
-    await createBuilding(values);
-    navigate('/buildings');
+    const building = await createBuilding(values);
+    navigate(`/buildings/${building.id}`, { replace: true });
   };
 
   return (
