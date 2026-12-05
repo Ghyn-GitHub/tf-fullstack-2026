@@ -97,7 +97,15 @@ function BuildingDetailPage() {
       </dl>
 
       <div className="flex flex-col gap-3">
-        <h2 className="text-xl font-bold">Ascensores</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">Ascensores</h2>
+          <Link
+            to={`/buildings/${building.id}/elevators/new`}
+            className="rounded-lg bg-white px-3 py-1.5 text-sm font-medium shadow hover:bg-slate-50"
+          >
+            Añadir ascensor
+          </Link>
+        </div>
 
         {building.elevators.length === 0 ? (
           <p className="text-slate-600">Este edificio no tiene ascensores.</p>
