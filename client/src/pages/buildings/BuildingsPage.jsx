@@ -85,7 +85,14 @@ function BuildingsPage() {
             <tbody>
               {data.map((building) => (
                 <tr key={building.id} className="border-t border-slate-100">
-                  <td className="px-4 py-3 font-medium">{building.name}</td>
+                  <td className="px-4 py-3 font-medium">
+                    <Link
+                      to={`/buildings/${building.id}`}
+                      className="underline decoration-slate-300 underline-offset-4 hover:decoration-slate-900"
+                    >
+                      {building.name}
+                    </Link>
+                  </td>
                   <td className="px-4 py-3">{building.address}</td>
                   <td className="px-4 py-3">{building.postalCode}</td>
                   <td className="px-4 py-3">
