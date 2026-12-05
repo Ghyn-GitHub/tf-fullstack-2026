@@ -42,7 +42,15 @@ function BuildingDetailPage() {
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <BackLink />
-        <h1 className="text-2xl font-bold">{building.name}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold">{building.name}</h1>
+          <Link
+            to={`/buildings/${building.id}/edit`}
+            className="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700"
+          >
+            Editar
+          </Link>
+        </div>
       </div>
 
       <dl className="grid gap-4 rounded-lg bg-white p-6 shadow sm:grid-cols-2">
