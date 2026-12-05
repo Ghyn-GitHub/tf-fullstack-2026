@@ -6,6 +6,7 @@ import {
   deleteBuilding,
   getBuildingById,
 } from '../../services/buildings.service';
+import { deleteElevator } from '../../services/elevators.service';
 import { ELEVATOR_TYPE_LABELS } from '../../utils/labels';
 
 function BackLink() {
@@ -19,12 +20,19 @@ function BackLink() {
 function BuildingDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { data: building, error } = useFetch(getBuildingById, id);
+  const { data: building, error, reload } = useFetch(getBuildingById, id);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [elevatorToDelete, setElevatorToDelete] = useState(null);
 
   const handleDelete = async () => {
     await deleteBuilding(id);
     navigate('/buildings', { replace: true });
+  };
+
+  const handleDeleteElevator = async () => {
+    await deleteElevator(elevatorToDelete.id);
+    setElevatorToDelete(null);
+    reload();
   };
 
   if (error) {
@@ -126,6 +134,9 @@ function BuildingDetailPage() {
                   <th scope="col" className="px-4 py-3">
                     Modelo
                   </th>
+                  <th scope="col" className="px-4 py-3 text-right">
+                    Acciones
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -137,6 +148,25 @@ function BuildingDetailPage() {
                     </td>
                     <td className="px-4 py-3">{elevator.manufacturer}</td>
                     <td className="px-4 py-3">{elevator.model}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-4">
+                        <Link
+                          to={`/elevators/${elevator.id}/edit`}
+                          className="font-medium underline decoration-slate-300 underline-offset-4 hover:decoration-slate-900"
+                        >
+                          Editar
+                          <span className="sr-only"> {elevator.code}</span>
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => setElevatorToDelete(elevator)}
+                          className="font-medium text-red-600 hover:underline"
+                        >
+                          Eliminar
+                          <span className="sr-only"> {elevator.code}</span>
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -153,6 +183,17 @@ function BuildingDetailPage() {
           confirmingLabel="Eliminando..."
           onConfirm={handleDelete}
           onCancel={() => setIsDeleteOpen(false)}
+        />
+      )}
+
+      {elevatorToDelete && (
+        <ConfirmDialog
+          title="Eliminar ascensor"
+          message={`¿Seguro que quieres eliminar el ascensor ${elevatorToDelete.code}? Esta acción no se puede deshacer.`}
+          confirmLabel="Eliminar"
+          confirmingLabel="Eliminando..."
+          onConfirm={handleDeleteElevator}
+          onCancel={() => setElevatorToDelete(null)}
         />
       )}
     </section>
