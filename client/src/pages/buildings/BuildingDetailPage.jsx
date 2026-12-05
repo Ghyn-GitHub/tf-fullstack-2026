@@ -1,6 +1,11 @@
-import { Link, useParams } from 'react-router';
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
+import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import { useFetch } from '../../hooks/useFetch';
-import { getBuildingById } from '../../services/buildings.service';
+import {
+  deleteBuilding,
+  getBuildingById,
+} from '../../services/buildings.service';
 
 const ELEVATOR_TYPE_LABELS = {
   electric: 'Eléctrico',
@@ -17,7 +22,14 @@ function BackLink() {
 
 function BuildingDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { data: building, error } = useFetch(getBuildingById, id);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+
+  const handleDelete = async () => {
+    await deleteBuilding(id);
+    navigate('/buildings', { replace: true });
+  };
 
   if (error) {
     return (
@@ -44,12 +56,21 @@ function BuildingDetailPage() {
         <BackLink />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">{building.name}</h1>
-          <Link
-            to={`/buildings/${building.id}/edit`}
-            className="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700"
-          >
-            Editar
-          </Link>
+          <div className="flex gap-2">
+            <Link
+              to={`/buildings/${building.id}/edit`}
+              className="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700"
+            >
+              Editar
+            </Link>
+            <button
+              type="button"
+              onClick={() => setIsDeleteOpen(true)}
+              className="rounded-lg border border-red-600 px-4 py-2 font-medium text-red-600 hover:bg-red-50"
+            >
+              Eliminar
+            </button>
+          </div>
         </div>
       </div>
 
@@ -119,6 +140,17 @@ function BuildingDetailPage() {
           </div>
         )}
       </div>
+
+      {isDeleteOpen && (
+        <ConfirmDialog
+          title="Eliminar edificio"
+          message={`¿Seguro que quieres eliminar «${building.name}»? Esta acción no se puede deshacer.`}
+          confirmLabel="Eliminar"
+          confirmingLabel="Eliminando..."
+          onConfirm={handleDelete}
+          onCancel={() => setIsDeleteOpen(false)}
+        />
+      )}
     </section>
   );
 }
