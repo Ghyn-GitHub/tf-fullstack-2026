@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useList } from '../../hooks/useList';
 
 function BuildingsPage() {
@@ -17,7 +18,15 @@ function BuildingsPage() {
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Edificios</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">Edificios</h1>
+        <Link
+          to="/buildings/new"
+          className="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700"
+        >
+          Nuevo edificio
+        </Link>
+      </div>
 
       <form onSubmit={handleSearch} role="search" className="flex gap-2">
         <label htmlFor="search" className="sr-only">
