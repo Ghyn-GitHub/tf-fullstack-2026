@@ -3,6 +3,7 @@ import ProtectedRoute from './components/layout/ProtectedRoute';
 import Layout from './components/layout/Layout';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
+import BuildingsPage from './pages/buildings/BuildingsPage';
 
 function App() {
   return (
@@ -12,6 +13,7 @@ function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
           <Route path="/" element={<DashboardPage />} />
+          <Route path="/buildings" element={<BuildingsPage />} />
         </Route>
       </Route>
 
