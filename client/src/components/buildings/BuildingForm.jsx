@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import FormField from '../ui/FormField';
 import { isValidPhone, isValidPostalCode } from '../../utils/validators';
+import { trimValues } from '../../utils/forms';
 
 const validate = (values) => {
   const errors = {};
@@ -28,11 +29,6 @@ const validate = (values) => {
 
   return errors;
 };
-
-const trimValues = (values) =>
-  Object.fromEntries(
-    Object.entries(values).map(([key, value]) => [key, value.trim()]),
-  );
 
 function BuildingForm({ initialValues, submitLabel, onSubmit, onCancel }) {
   const [values, setValues] = useState({
