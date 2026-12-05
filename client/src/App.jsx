@@ -7,6 +7,7 @@ import BuildingsPage from './pages/buildings/BuildingsPage';
 import BuildingCreatePage from './pages/buildings/BuildingCreatePage';
 import BuildingDetailPage from './pages/buildings/BuildingDetailPage';
 import BuildingEditPage from './pages/buildings/BuildingEditPage';
+import ElevatorCreatePage from './pages/elevators/ElevatorCreatePage';
 
 function App() {
   return (
@@ -20,6 +21,10 @@ function App() {
           <Route path="/buildings/new" element={<BuildingCreatePage />} />
           <Route path="/buildings/:id" element={<BuildingDetailPage />} />
           <Route path="/buildings/:id/edit" element={<BuildingEditPage />} />
+          <Route
+            path="/buildings/:buildingId/elevators/new"
+            element={<ElevatorCreatePage />}
+          />
         </Route>
       </Route>
 
