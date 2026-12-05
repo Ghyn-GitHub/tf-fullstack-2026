@@ -1,0 +1,118 @@
+import { Link, useParams } from 'react-router';
+import { useFetch } from '../../hooks/useFetch';
+import { getBuildingById } from '../../services/buildings.service';
+
+const ELEVATOR_TYPE_LABELS = {
+  electric: 'Eléctrico',
+  hydraulic: 'Hidráulico',
+};
+
+function BackLink() {
+  return (
+    <Link to="/buildings" className="text-sm text-slate-600 hover:underline">
+      ← Volver a edificios
+    </Link>
+  );
+}
+
+function BuildingDetailPage() {
+  const { id } = useParams();
+  const { data: building, error } = useFetch(getBuildingById, id);
+
+  if (error) {
+    return (
+      <section className="flex flex-col gap-4">
+        <BackLink />
+        <p role="alert" className="text-red-600">
+          {error}
+        </p>
+      </section>
+    );
+  }
+
+  if (!building) {
+    return (
+      <section>
+        <p className="text-slate-600">Cargando edificio...</p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <BackLink />
+        <h1 className="text-2xl font-bold">{building.name}</h1>
+      </div>
+
+      <dl className="grid gap-4 rounded-lg bg-white p-6 shadow sm:grid-cols-2">
+        <div>
+          <dt className="text-sm text-slate-500">Dirección</dt>
+          <dd className="font-medium">{building.address}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-slate-500">Código postal</dt>
+          <dd className="font-medium">{building.postalCode}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-slate-500">Persona de contacto</dt>
+          <dd className="font-medium">{building.contactName}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-slate-500">Teléfono de contacto</dt>
+          <dd className="font-medium">
+            <a
+              href={`tel:${building.contactPhone}`}
+              className="hover:underline"
+            >
+              {building.contactPhone}
+            </a>
+          </dd>
+        </div>
+      </dl>
+
+      <div className="flex flex-col gap-3">
+        <h2 className="text-xl font-bold">Ascensores</h2>
+
+        {building.elevators.length === 0 ? (
+          <p className="text-slate-600">Este edificio no tiene ascensores.</p>
+        ) : (
+          <div className="overflow-x-auto rounded-lg bg-white shadow">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-50 text-slate-600">
+                <tr>
+                  <th scope="col" className="px-4 py-3">
+                    Código
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Tipo
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Fabricante
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Modelo
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {building.elevators.map((elevator) => (
+                  <tr key={elevator.id} className="border-t border-slate-100">
+                    <td className="px-4 py-3 font-medium">{elevator.code}</td>
+                    <td className="px-4 py-3">
+                      {ELEVATOR_TYPE_LABELS[elevator.type]}
+                    </td>
+                    <td className="px-4 py-3">{elevator.manufacturer}</td>
+                    <td className="px-4 py-3">{elevator.model}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default BuildingDetailPage;

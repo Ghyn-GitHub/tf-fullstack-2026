@@ -5,6 +5,7 @@ import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import BuildingsPage from './pages/buildings/BuildingsPage';
 import BuildingCreatePage from './pages/buildings/BuildingCreatePage';
+import BuildingDetailPage from './pages/buildings/BuildingDetailPage';
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
           <Route path="/" element={<DashboardPage />} />
           <Route path="/buildings" element={<BuildingsPage />} />
           <Route path="/buildings/new" element={<BuildingCreatePage />} />
+          <Route path="/buildings/:id" element={<BuildingDetailPage />} />
         </Route>
       </Route>
 
