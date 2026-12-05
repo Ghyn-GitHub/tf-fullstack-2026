@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { useList } from '../../hooks/useList';
+import Pagination from '../../components/ui/Pagination';
 
 function BuildingsPage() {
   const { data, pagination, error, isLoading, searchParams, updateParams } =
@@ -105,33 +106,12 @@ function BuildingsPage() {
         </div>
       )}
 
-      {pagination && pagination.totalPages > 1 && (
-        <nav
-          aria-label="Paginación"
-          className="flex items-center justify-between text-sm"
-        >
-          <button
-            type="button"
-            onClick={() => goToPage(pagination.page - 1)}
-            disabled={isLoading || pagination.page <= 1}
-            className="rounded-lg bg-white px-3 py-1.5 shadow disabled:opacity-50"
-          >
-            Anterior
-          </button>
-          <span className="text-slate-600">
-            Página {pagination.page} de {pagination.totalPages} (
-            {pagination.total} edificios)
-          </span>
-          <button
-            type="button"
-            onClick={() => goToPage(pagination.page + 1)}
-            disabled={isLoading || pagination.page >= pagination.totalPages}
-            className="rounded-lg bg-white px-3 py-1.5 shadow disabled:opacity-50"
-          >
-            Siguiente
-          </button>
-        </nav>
-      )}
+      <Pagination
+        pagination={pagination}
+        isLoading={isLoading}
+        itemLabel="edificios"
+        onPageChange={goToPage}
+      />
     </section>
   );
 }
