@@ -6,6 +6,7 @@ import DashboardPage from './pages/DashboardPage';
 import BuildingsPage from './pages/buildings/BuildingsPage';
 import BuildingCreatePage from './pages/buildings/BuildingCreatePage';
 import BuildingDetailPage from './pages/buildings/BuildingDetailPage';
+import BuildingEditPage from './pages/buildings/BuildingEditPage';
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
           <Route path="/buildings" element={<BuildingsPage />} />
           <Route path="/buildings/new" element={<BuildingCreatePage />} />
           <Route path="/buildings/:id" element={<BuildingDetailPage />} />
+          <Route path="/buildings/:id/edit" element={<BuildingEditPage />} />
         </Route>
       </Route>
 
