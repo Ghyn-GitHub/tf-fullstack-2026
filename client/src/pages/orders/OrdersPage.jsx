@@ -31,14 +31,18 @@ function OrdersPage() {
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold">Órdenes de trabajo</h1>
-        <Link
-          to="/orders/new"
-          className="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700"
-        >
-          Nueva orden
-        </Link>
+        <p className="text-slate-600">
+          Para crear una orden, ve a{' '}
+          <Link
+            to="/buildings"
+            className="underline decoration-slate-300 underline-offset-4 hover:decoration-slate-900"
+          >
+            Edificios
+          </Link>{' '}
+          y pulsa «Nueva orden» en el ascensor.
+        </p>
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
