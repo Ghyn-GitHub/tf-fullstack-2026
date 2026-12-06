@@ -2,6 +2,11 @@ import { apiFetch } from './api';
 
 const BASE_PATH = '/technicians';
 
+export const getActiveTechnicians = () =>
+  apiFetch(`${BASE_PATH}?active=true&limit=50`).then(
+    (response) => response.data,
+  );
+
 export const getTechnicianById = (id) => apiFetch(`${BASE_PATH}/${id}`);
 
 export const createTechnician = (technician) =>

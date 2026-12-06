@@ -4,6 +4,7 @@ import { useAuth } from '../../hooks/useAuth';
 
 const NAV_LINKS = [
   { to: '/', label: 'Panel', end: true },
+  { to: '/orders', label: 'Órdenes' },
   { to: '/buildings', label: 'Edificios' },
   { to: '/elevators', label: 'Ascensores' },
   { to: '/technicians', label: 'Técnicos' },

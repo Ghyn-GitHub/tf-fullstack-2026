@@ -151,6 +151,13 @@ function BuildingDetailPage() {
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-4">
                         <Link
+                          to={`/elevators/${elevator.id}/orders/new`}
+                          className="font-medium underline decoration-slate-300 underline-offset-4 hover:decoration-slate-900"
+                        >
+                          Nueva orden
+                          <span className="sr-only"> para {elevator.code}</span>
+                        </Link>
+                        <Link
                           to={`/elevators/${elevator.id}/edit`}
                           className="font-medium underline decoration-slate-300 underline-offset-4 hover:decoration-slate-900"
                         >
