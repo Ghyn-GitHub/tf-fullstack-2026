@@ -31,6 +31,7 @@ function OrdersPage() {
 
   return (
     <section className="flex flex-col gap-4">
+      <title>Órdenes · Argos</title>
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold">Órdenes de trabajo</h1>
         <p className="text-slate-600">
@@ -101,7 +102,7 @@ function OrdersPage() {
       )}
 
       {data.length > 0 && (
-        <div className="overflow-x-auto rounded-lg bg-white shadow">
+        <div className="relative overflow-x-auto overscroll-x-contain rounded-lg bg-white shadow">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-600">
               <tr>

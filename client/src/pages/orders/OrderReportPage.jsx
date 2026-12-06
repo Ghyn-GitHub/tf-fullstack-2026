@@ -26,6 +26,7 @@ function OrderReportPage() {
   if (error) {
     return (
       <section className="flex flex-col gap-4">
+        <title>{`Parte de la orden #${id} · Argos`}</title>
         <Link to={orderPath} className="text-sm text-slate-600 hover:underline">
           ← Volver a la orden
         </Link>
@@ -39,6 +40,7 @@ function OrderReportPage() {
   if (!order || !template) {
     return (
       <section>
+        <title>{`Parte de la orden #${id} · Argos`}</title>
         <p className="text-slate-600">Cargando datos...</p>
       </section>
     );
@@ -47,6 +49,7 @@ function OrderReportPage() {
   if (order.status !== 'in_progress') {
     return (
       <section className="flex flex-col gap-4">
+        <title>{`Parte de la orden #${id} · Argos`}</title>
         <Link to={orderPath} className="text-sm text-slate-600 hover:underline">
           ← Volver a la orden
         </Link>
@@ -59,6 +62,7 @@ function OrderReportPage() {
 
   return (
     <section className="flex flex-col gap-4">
+      <title>{`Parte de la orden #${id} · Argos`}</title>
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold">Parte de la orden #{order.id}</h1>
         <p className="text-slate-600">

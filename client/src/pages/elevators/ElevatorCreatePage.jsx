@@ -18,6 +18,7 @@ function ElevatorCreatePage() {
   if (error) {
     return (
       <section className="flex flex-col gap-4">
+        <title>Nuevo ascensor · Argos</title>
         <Link
           to="/buildings"
           className="text-sm text-slate-600 hover:underline"
@@ -34,6 +35,7 @@ function ElevatorCreatePage() {
   if (!building) {
     return (
       <section>
+        <title>Nuevo ascensor · Argos</title>
         <p className="text-slate-600">Cargando edificio...</p>
       </section>
     );
@@ -41,6 +43,7 @@ function ElevatorCreatePage() {
 
   return (
     <section className="flex flex-col gap-4">
+      <title>Nuevo ascensor · Argos</title>
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold">Nuevo ascensor</h1>
         <p className="text-slate-600">Edificio: {building.name}</p>

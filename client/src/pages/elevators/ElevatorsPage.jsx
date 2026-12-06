@@ -25,6 +25,7 @@ function ElevatorsPage() {
 
   return (
     <section className="flex flex-col gap-4">
+      <title>Ascensores · Argos</title>
       <h1 className="text-2xl font-bold">Ascensores</h1>
 
       <div className="flex flex-wrap items-end gap-3">
@@ -77,7 +78,7 @@ function ElevatorsPage() {
       )}
 
       {data.length > 0 && (
-        <div className="overflow-x-auto rounded-lg bg-white shadow">
+        <div className="relative overflow-x-auto overscroll-x-contain rounded-lg bg-white shadow">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-600">
               <tr>

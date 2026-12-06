@@ -19,6 +19,7 @@ function BuildingsPage() {
 
   return (
     <section className="flex flex-col gap-4">
+      <title>Edificios · Argos</title>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Edificios</h1>
         <Link
@@ -65,7 +66,7 @@ function BuildingsPage() {
       )}
 
       {data.length > 0 && (
-        <div className="overflow-x-auto rounded-lg bg-white shadow">
+        <div className="relative overflow-x-auto overscroll-x-contain rounded-lg bg-white shadow">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-600">
               <tr>

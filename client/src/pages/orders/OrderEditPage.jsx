@@ -21,6 +21,7 @@ function OrderEditPage() {
   if (error) {
     return (
       <section className="flex flex-col gap-4">
+        <title>{`Editar orden #${id} · Argos`}</title>
         <Link to="/orders" className="text-sm text-slate-600 hover:underline">
           ← Volver a órdenes
         </Link>
@@ -34,6 +35,7 @@ function OrderEditPage() {
   if (!order || !technicians) {
     return (
       <section>
+        <title>{`Editar orden #${id} · Argos`}</title>
         <p className="text-slate-600">Cargando datos...</p>
       </section>
     );
@@ -42,6 +44,7 @@ function OrderEditPage() {
   if (order.status === 'completed') {
     return (
       <section className="flex flex-col gap-4">
+        <title>{`Editar orden #${id} · Argos`}</title>
         <Link to={orderPath} className="text-sm text-slate-600 hover:underline">
           ← Volver a la orden
         </Link>
@@ -54,6 +57,7 @@ function OrderEditPage() {
 
   return (
     <section className="flex flex-col gap-4">
+      <title>{`Editar orden #${id} · Argos`}</title>
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold">Editar orden #{order.id}</h1>
         <p className="text-slate-600">

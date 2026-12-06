@@ -12,6 +12,7 @@ function BuildingCreatePage() {
 
   return (
     <section className="flex flex-col gap-4">
+      <title>Nuevo edificio · Argos</title>
       <h1 className="text-2xl font-bold">Nuevo edificio</h1>
       <BuildingForm
         submitLabel="Crear edificio"
