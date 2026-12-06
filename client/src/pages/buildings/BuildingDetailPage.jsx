@@ -142,7 +142,15 @@ function BuildingDetailPage() {
               <tbody>
                 {building.elevators.map((elevator) => (
                   <tr key={elevator.id} className="border-t border-slate-100">
-                    <td className="px-4 py-3 font-medium">{elevator.code}</td>
+                    <td className="px-4 py-3 font-medium">
+                      <Link
+                        to={`/elevators/${elevator.id}/history`}
+                        className="underline decoration-slate-300 underline-offset-4 hover:decoration-slate-900"
+                      >
+                        {elevator.code}
+                        <span className="sr-only"> (ver historial)</span>
+                      </Link>
+                    </td>
                     <td className="px-4 py-3">
                       {ELEVATOR_TYPE_LABELS[elevator.type]}
                     </td>
