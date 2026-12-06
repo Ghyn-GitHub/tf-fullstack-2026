@@ -103,7 +103,7 @@ function TechniciansPage() {
       )}
 
       {data.length > 0 && (
-        <div className="overflow-x-auto rounded-lg bg-white shadow">
+        <div className="relative overflow-x-auto overscroll-x-contain rounded-lg bg-white shadow">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-600">
               <tr>
