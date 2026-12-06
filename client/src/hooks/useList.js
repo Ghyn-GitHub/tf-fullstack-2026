@@ -2,7 +2,13 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { apiFetch } from '../services/api';
 
-const EMPTY_RESULT = { key: null, data: [], pagination: null, error: null };
+const EMPTY_RESULT = {
+  key: null,
+  data: [],
+  pagination: null,
+  extra: {},
+  error: null,
+};
 
 export const useList = (endpoint) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -19,10 +25,13 @@ export const useList = (endpoint) => {
     apiFetch(url)
       .then((response) => {
         if (!ignore) {
+          const { data, pagination, ...extra } = response;
+
           setResult({
             key: requestKey,
-            data: response.data,
-            pagination: response.pagination,
+            data,
+            pagination,
+            extra,
             error: null,
           });
         }
@@ -63,6 +72,7 @@ export const useList = (endpoint) => {
   return {
     data: result.data,
     pagination: result.pagination,
+    extra: result.extra,
     error: result.error,
     isLoading: result.key !== requestKey,
     searchParams,
