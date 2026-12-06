@@ -66,6 +66,7 @@ function OrderDetailPage() {
   }
 
   const isPending = order.status === 'pending';
+  const isInProgress = order.status === 'in_progress';
   const isCompleted = order.status === 'completed';
   const { elevator, technician } = order;
 
@@ -89,6 +90,14 @@ function OrderDetailPage() {
                 >
                   {isStarting ? 'Iniciando...' : 'Iniciar'}
                 </button>
+              )}
+              {isInProgress && (
+                <Link
+                  to={`/orders/${order.id}/report`}
+                  className="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700"
+                >
+                  Registrar parte
+                </Link>
               )}
               <Link
                 to={`/orders/${order.id}/edit`}
