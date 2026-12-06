@@ -27,26 +27,6 @@ const validate = (values, isPending) => {
   return errors;
 };
 
-const getTechnicianOptions = (technicians, currentTechnician) => {
-  const options = technicians.map((technician) => ({
-    value: String(technician.id),
-    label: technician.name,
-  }));
-
-  const isCurrentListed = technicians.some(
-    (technician) => technician.id === currentTechnician?.id,
-  );
-
-  if (currentTechnician && !isCurrentListed) {
-    options.push({
-      value: String(currentTechnician.id),
-      label: `${currentTechnician.name} (inactivo)`,
-    });
-  }
-
-  return options;
-};
-
 function OrderForm({
   initialValues,
   technicians,
@@ -55,10 +35,10 @@ function OrderForm({
   onCancel,
 }) {
   const isPending = (initialValues?.status ?? 'pending') === 'pending';
-  const technicianOptions = getTechnicianOptions(
-    technicians,
-    initialValues?.technician,
-  );
+  const technicianOptions = technicians.map((technician) => ({
+    value: String(technician.id),
+    label: technician.name,
+  }));
 
   const [values, setValues] = useState({
     technicianId: initialValues?.technicianId
