@@ -13,6 +13,7 @@ import ElevatorEditPage from './pages/elevators/ElevatorEditPage';
 import TechniciansPage from './pages/technicians/TechniciansPage';
 import TechnicianCreatePage from './pages/technicians/TechnicianCreatePage';
 import TechnicianEditPage from './pages/technicians/TechnicianEditPage';
+import OrdersPage from './pages/orders/OrdersPage';
 
 function App() {
   return (
@@ -38,6 +39,7 @@ function App() {
             path="/technicians/:id/edit"
             element={<TechnicianEditPage />}
           />
+          <Route path="/orders" element={<OrdersPage />} />
         </Route>
       </Route>
 
