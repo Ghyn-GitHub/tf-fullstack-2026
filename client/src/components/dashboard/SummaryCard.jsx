@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-const CARD_CLASSES = 'block rounded-lg bg-white p-4 shadow';
+const CARD_CLASSES = 'block h-full rounded-lg bg-white p-4 shadow';
 
 function SummaryCard({ label, value, to, isAlert = false }) {
   const valueColor = isAlert && value > 0 ? 'text-red-600' : 'text-slate-900';
