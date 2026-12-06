@@ -12,6 +12,7 @@ function TechnicianCreatePage() {
 
   return (
     <section className="flex flex-col gap-4">
+      <title>Nuevo técnico · Argos</title>
       <h1 className="text-2xl font-bold">Nuevo técnico</h1>
       <TechnicianForm
         submitLabel="Crear técnico"

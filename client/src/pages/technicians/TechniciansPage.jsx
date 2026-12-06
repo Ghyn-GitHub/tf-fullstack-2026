@@ -44,6 +44,7 @@ function TechniciansPage() {
 
   return (
     <section className="flex flex-col gap-4">
+      <title>Técnicos · Argos</title>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Técnicos</h1>
         <Link

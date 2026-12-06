@@ -25,6 +25,7 @@ function ElevatorsPage() {
 
   return (
     <section className="flex flex-col gap-4">
+      <title>Ascensores · Argos</title>
       <h1 className="text-2xl font-bold">Ascensores</h1>
 
       <div className="flex flex-wrap items-end gap-3">

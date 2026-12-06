@@ -70,6 +70,7 @@ function OrderDetailPage() {
   if (error) {
     return (
       <section className="flex flex-col gap-4">
+        <title>{`Orden #${id} · Argos`}</title>
         <BackLink />
         <p role="alert" className="text-red-600">
           {error}
@@ -81,6 +82,7 @@ function OrderDetailPage() {
   if (!order) {
     return (
       <section>
+        <title>{`Orden #${id} · Argos`}</title>
         <p className="text-slate-600">Cargando orden...</p>
       </section>
     );
@@ -93,6 +95,7 @@ function OrderDetailPage() {
 
   return (
     <section className="flex flex-col gap-6">
+      <title>{`Orden #${id} · Argos`}</title>
       <div className="flex flex-col gap-1">
         <BackLink />
         <div className="flex flex-wrap items-center justify-between gap-3">

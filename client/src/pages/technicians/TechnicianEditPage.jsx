@@ -19,6 +19,7 @@ function TechnicianEditPage() {
   if (error) {
     return (
       <section className="flex flex-col gap-4">
+        <title>Editar técnico · Argos</title>
         <Link
           to="/technicians"
           className="text-sm text-slate-600 hover:underline"
@@ -35,6 +36,7 @@ function TechnicianEditPage() {
   if (!technician) {
     return (
       <section>
+        <title>Editar técnico · Argos</title>
         <p className="text-slate-600">Cargando técnico...</p>
       </section>
     );
@@ -42,6 +44,7 @@ function TechnicianEditPage() {
 
   return (
     <section className="flex flex-col gap-4">
+      <title>Editar técnico · Argos</title>
       <h1 className="text-2xl font-bold">Editar técnico</h1>
       <TechnicianForm
         initialValues={technician}

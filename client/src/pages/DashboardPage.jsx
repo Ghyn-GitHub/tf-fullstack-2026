@@ -12,6 +12,7 @@ function DashboardPage() {
   if (error) {
     return (
       <section className="flex flex-col gap-4">
+        <title>Panel · Argos</title>
         <h1 className="text-2xl font-bold">Panel de control</h1>
         <p role="alert" className="text-red-600">
           {error}
@@ -23,6 +24,7 @@ function DashboardPage() {
   if (!data) {
     return (
       <section>
+        <title>Panel · Argos</title>
         <p className="text-slate-600">Cargando panel...</p>
       </section>
     );
@@ -32,6 +34,7 @@ function DashboardPage() {
 
   return (
     <section className="flex flex-col gap-6">
+      <title>Panel · Argos</title>
       <h1 className="text-2xl font-bold">Panel de control</h1>
 
       <div className="flex flex-col gap-3">

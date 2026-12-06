@@ -27,6 +27,7 @@ function OrderCreatePage() {
   if (error) {
     return (
       <section className="flex flex-col gap-4">
+        <title>Nueva orden · Argos</title>
         <Link to="/orders" className="text-sm text-slate-600 hover:underline">
           ← Volver a órdenes
         </Link>
@@ -40,6 +41,7 @@ function OrderCreatePage() {
   if (!elevator || !technicians) {
     return (
       <section>
+        <title>Nueva orden · Argos</title>
         <p className="text-slate-600">Cargando datos...</p>
       </section>
     );
@@ -47,6 +49,7 @@ function OrderCreatePage() {
 
   return (
     <section className="flex flex-col gap-4">
+      <title>Nueva orden · Argos</title>
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold">Nueva orden</h1>
         <p className="text-slate-600">

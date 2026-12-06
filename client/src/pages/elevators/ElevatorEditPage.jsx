@@ -14,6 +14,7 @@ function ElevatorEditPage() {
   if (error) {
     return (
       <section className="flex flex-col gap-4">
+        <title>Editar ascensor · Argos</title>
         <Link
           to="/buildings"
           className="text-sm text-slate-600 hover:underline"
@@ -30,6 +31,7 @@ function ElevatorEditPage() {
   if (!elevator) {
     return (
       <section>
+        <title>Editar ascensor · Argos</title>
         <p className="text-slate-600">Cargando ascensor...</p>
       </section>
     );
@@ -44,6 +46,7 @@ function ElevatorEditPage() {
 
   return (
     <section className="flex flex-col gap-4">
+      <title>Editar ascensor · Argos</title>
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold">Editar ascensor</h1>
         <p className="text-slate-600">Edificio: {elevator.building.name}</p>

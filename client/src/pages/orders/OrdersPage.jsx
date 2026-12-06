@@ -31,6 +31,7 @@ function OrdersPage() {
 
   return (
     <section className="flex flex-col gap-4">
+      <title>Órdenes · Argos</title>
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold">Órdenes de trabajo</h1>
         <p className="text-slate-600">

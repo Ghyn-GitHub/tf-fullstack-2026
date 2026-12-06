@@ -27,6 +27,7 @@ function ElevatorHistoryPage() {
   if (error) {
     return (
       <section className="flex flex-col gap-4">
+        <title>Historial del ascensor · Argos</title>
         <BackLink />
         <p role="alert" className="text-red-600">
           {error}
@@ -38,6 +39,7 @@ function ElevatorHistoryPage() {
   if (!elevator) {
     return (
       <section>
+        <title>Historial del ascensor · Argos</title>
         <p className="text-slate-600">Cargando historial...</p>
       </section>
     );
@@ -45,6 +47,7 @@ function ElevatorHistoryPage() {
 
   return (
     <section className="flex flex-col gap-6">
+      <title>{`Historial de ${elevator.code} · Argos`}</title>
       <div className="flex flex-col gap-1">
         <BackLink />
         <div className="flex flex-wrap items-center justify-between gap-3">

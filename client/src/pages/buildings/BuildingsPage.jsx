@@ -19,6 +19,7 @@ function BuildingsPage() {
 
   return (
     <section className="flex flex-col gap-4">
+      <title>Edificios · Argos</title>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Edificios</h1>
         <Link

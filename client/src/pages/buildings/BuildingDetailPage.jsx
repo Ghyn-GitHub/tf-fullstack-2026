@@ -38,6 +38,7 @@ function BuildingDetailPage() {
   if (error) {
     return (
       <section className="flex flex-col gap-4">
+        <title>Edificio · Argos</title>
         <BackLink />
         <p role="alert" className="text-red-600">
           {error}
@@ -49,6 +50,7 @@ function BuildingDetailPage() {
   if (!building) {
     return (
       <section>
+        <title>Edificio · Argos</title>
         <p className="text-slate-600">Cargando edificio...</p>
       </section>
     );
@@ -56,6 +58,7 @@ function BuildingDetailPage() {
 
   return (
     <section className="flex flex-col gap-6">
+      <title>{`${building.name} · Argos`}</title>
       <div className="flex flex-col gap-1">
         <BackLink />
         <div className="flex flex-wrap items-center justify-between gap-3">
