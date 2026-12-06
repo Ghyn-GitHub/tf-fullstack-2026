@@ -15,3 +15,10 @@ export const startOrder = (id) =>
 
 export const deleteOrder = (id) =>
   apiFetch(`${BASE_PATH}/${id}`, { method: 'DELETE' });
+
+export const getOrderTemplate = (id) => apiFetch(`${BASE_PATH}/${id}/template`);
+
+export const registerReport = (id, report) =>
+  apiFetch(`${BASE_PATH}/${id}/report`, { method: 'POST', body: report });
+
+export const getReport = (id) => apiFetch(`${BASE_PATH}/${id}/report`);
