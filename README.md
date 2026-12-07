@@ -742,7 +742,146 @@ server/
 
 ## Puesta en marcha en local
 
-<!-- TODO -->
+### Requisitos previos
+
+- [Node.js](https://nodejs.org) **22.22 o superior** (desarrollado con Node.js 24) y npm. Los tests del cliente usan jsdom, que no funciona en versiones anteriores.
+- [Git](https://git-scm.com).
+- Una base de datos **PostgreSQL** accesible por SSL, por ejemplo un proyecto gratuito de [Supabase](https://supabase.com).
+- Una base de datos **MongoDB**, por ejemplo un clúster gratuito de [MongoDB Atlas](https://www.mongodb.com/atlas).
+
+> [!IMPORTANT]
+> La conexión a PostgreSQL exige SSL (`config/sqlDB.js`), así que un PostgreSQL local sin SSL no funcionará tal cual. Lo más sencillo es usar un proyecto de Supabase **distinto del de producción**.
+
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/Ghyn-GitHub/tf-fullstack-2026.git
+cd tf-fullstack-2026
+```
+
+### 2. Configurar las variables de entorno
+
+Cada proyecto tiene su `.env.example`. Cópialo como `.env` y rellénalo:
+
+```bash
+cp server/.env.example server/.env
+cp client/.env.example client/.env
+```
+
+<details open>
+<summary><strong><code>server/.env</code></strong></summary>
+
+```env
+PORT=3000
+CLIENT_URL=http://localhost:5173
+
+MONGO_URI=mongodb+srv://usuario:contraseña@cluster.mongodb.net/argos
+DATABASE_URL=postgresql://usuario:contraseña@host:5432/postgres
+
+SEED_ADMIN_EMAIL=admin@argos.com
+SEED_ADMIN_PASSWORD=una-contraseña-de-12-o-más-caracteres
+
+JWT_SECRET=un-secreto-largo-y-aleatorio
+JWT_EXPIRES_IN=8h
+```
+
+| Variable | Obligatoria | Descripción |
+| --- | --- | --- |
+| `PORT` | No | Puerto de la API. Por defecto, `3000` |
+| `CLIENT_URL` | Sí | Origen del cliente. CORS solo acepta peticiones desde esta URL |
+| `MONGO_URI` | Sí | Cadena de conexión de MongoDB. En Atlas: *Connect → Drivers* |
+| `DATABASE_URL` | Sí | Cadena de conexión de PostgreSQL. En Supabase: *Connect → Connection string* |
+| `SEED_ADMIN_EMAIL` | Para el seed | Email del administrador que crea el seed |
+| `SEED_ADMIN_PASSWORD` | Para el seed | Contraseña del administrador, de **al menos 12 caracteres** |
+| `JWT_SECRET` | Sí | Clave con la que se firman los tokens |
+| `JWT_EXPIRES_IN` | No | Duración de la sesión. Por defecto, `8h` |
+
+Para generar un `JWT_SECRET` seguro:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```
+
+</details>
+
+<details open>
+<summary><strong><code>client/.env</code></strong></summary>
+
+```env
+VITE_API_URL=http://localhost:3000/api
+```
+
+| Variable | Descripción |
+| --- | --- |
+| `VITE_API_URL` | URL base de la API, terminada en `/api`. Vite la incrusta en el código al compilar |
+
+</details>
+
+> [!CAUTION]
+> Los archivos `.env` contienen credenciales y **no se suben al repositorio**: están en el `.gitignore`. Solo se versionan los `.env.example`, sin valores reales.
+
+### 3. Instalar las dependencias
+
+Cada proyecto se instala por separado:
+
+```bash
+cd server && npm install
+cd ../client && npm install
+```
+
+### 4. Crear las tablas y cargar los datos de ejemplo
+
+Desde `server/`:
+
+```bash
+npm run seed:reset
+```
+
+El seed crea las tablas de PostgreSQL y los índices de MongoDB, y carga los datos de ejemplo: el administrador del `.env`, 5 técnicos (uno inactivo), 6 edificios, 9 ascensores, las 3 plantillas de checklist y órdenes en todos los estados, algunas ya con su parte.
+
+> [!WARNING]
+> `seed:reset` **borra todos los datos** de las dos bases de datos antes de cargar los de ejemplo. No lo ejecutes contra una base de datos con información que quieras conservar.
+
+### 5. Arrancar la aplicación
+
+Hacen falta dos terminales, una para cada proyecto:
+
+```bash
+# Terminal 1: API
+cd server
+npm run dev
+```
+
+```bash
+# Terminal 2: cliente
+cd client
+npm run dev
+```
+
+| Servicio | URL |
+| --- | --- |
+| Aplicación web | http://localhost:5173 |
+| API | http://localhost:3000/api |
+| Swagger | http://localhost:3000/api/docs |
+| Estado de la API | http://localhost:3000/api/health |
+
+Entra en http://localhost:5173 con el `SEED_ADMIN_EMAIL` y el `SEED_ADMIN_PASSWORD` que pusiste en `server/.env`.
+
+<details>
+<summary><strong>Problemas frecuentes</strong></summary>
+
+<br />
+
+| Síntoma | Causa probable |
+| --- | --- |
+| `Falta la variable DATABASE_URL` (o `MONGO_URI`, `JWT_SECRET`) | No existe `server/.env` o le falta esa variable |
+| `No se pudo iniciar el servidor` al conectar a PostgreSQL | La cadena de conexión es incorrecta, o la base de datos no acepta SSL |
+| Error de MongoDB al arrancar | En Atlas, tu IP no está en *Network Access* |
+| Errores de "relation does not exist" | No se ha ejecutado el seed, que es quien crea las tablas |
+| El login falla con un error de red o de CORS | `VITE_API_URL` no apunta a la API, o `CLIENT_URL` no coincide con la URL del cliente |
+| `SEED_ADMIN_PASSWORD necesita al menos 12 caracteres` | La contraseña del administrador es demasiado corta |
+
+</details>
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
