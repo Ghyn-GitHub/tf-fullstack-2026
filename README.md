@@ -1267,7 +1267,47 @@ Mientras tanto, cada funcionalidad se ha **probado a mano en producción**, tamb
 
 ## Accesibilidad y responsive
 
-<!-- TODO -->
+| Comprobación | Resultado |
+| --- | --- |
+| Lighthouse, categoría *Accessibility* | **100 en todas las páginas** |
+| Uso completo solo con teclado | ✅ Superado |
+| Pantalla de 360 px de ancho, el móvil más estrecho habitual | ✅ Sin desbordamientos ni scroll horizontal de la página |
+| Prueba en un móvil real, en producción | ✅ Superada |
+
+### Mobile-first
+
+Los estilos se escriben primero para el móvil, y con los *breakpoints* de Tailwind (`sm:`, `md:`, `lg:`) se amplían para pantallas mayores. Es el mismo principio que las *media queries* `min-width`.
+
+- **Menú:** en el móvil se recoge en un botón de hamburguesa. A partir de `md` se muestra en línea en la cabecera.
+- **Panel de control:** los indicadores se muestran en 2 columnas en el móvil y en 4 en pantallas grandes, siempre con la misma altura.
+- **Tablas:** dentro de un contenedor con scroll horizontal propio, así que se pueden recorrer en el móvil sin que se desborde la página.
+- **Fichas de datos** (edificio, ascensor, orden y parte): a una columna en el móvil y a dos a partir de `sm`.
+- **Formularios:** a una sola columna y con un ancho máximo, para que se lean igual de bien en cualquier pantalla.
+
+Puedes ver el resultado en las [capturas de móvil](#en-el-móvil) de la guía de uso.
+
+### HTML semántico
+
+- Estructura de página con `<header>`, `<nav aria-label="Principal">`, un único `<main>` y una `<section>` por bloque de contenido.
+- Títulos jerárquicos: un `<h1>` por página y `<h2>` para cada bloque.
+- Las tablas usan `<th scope="col">`, las fichas de datos usan listas de definición (`<dl>`, `<dt>`, `<dd>`) y cada parte de revisión es un `<article>`.
+- Las preguntas de sí/no del parte se agrupan en un `<fieldset>` con su `<legend>`.
+- **Navegación con `<a>` y acciones con `<button>`**: los enlaces llevan a otra página y los botones hacen algo en la página actual.
+
+### Accesibilidad
+
+| Técnica | Dónde |
+| --- | --- |
+| Enlace **"Saltar al contenido"** | Primer elemento de la página. Es invisible hasta que recibe el foco con el tabulador, y lleva directamente al `<main>` |
+| Foco siempre visible | Contorno común con `:focus-visible`, solo cuando se navega con teclado |
+| Título de pestaña por página | Cada pantalla tiene su `<title>` ("Edificios · Argos", "Orden #17 · Argos"…), con la etiqueta nativa de React 19 |
+| Etiquetas en todos los campos | `<label>` asociado a cada campo, y el error enlazado con `aria-describedby` y marcado con `aria-invalid` |
+| Mensajes anunciados | Los errores usan `role="alert"` y los estados de carga `role="status"`, así que los lectores de pantalla los leen sin que el usuario tenga que buscarlos |
+| Menú móvil accesible | El botón indica si el menú está abierto (`aria-expanded`) y qué controla (`aria-controls`). Los iconos son decorativos (`aria-hidden`) |
+| Diálogo de confirmación nativo | `<dialog>` con `showModal()`: atrapa el foco, se cierra con `Esc` y devuelve el foco al cerrarse, sin librerías |
+| Texto solo para lectores de pantalla | Clase `sr-only` donde un enlace necesita contexto, por ejemplo "ASC-0003 *(ver historial)*" |
+| Contraste | La paleta de grises oscuros de Tailwind (`slate`) cumple el contraste mínimo de WCAG AA, como confirma Lighthouse |
+| Idioma | `<html lang="es">`, para que los lectores de pantalla usen la pronunciación correcta |
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
