@@ -1065,7 +1065,81 @@ curl https://argos-api-izpa.onrender.com/api/buildings?search=mirador \
 
 ## Autenticación y roles
 
-<!-- TODO -->
+Argos usa **JSON Web Tokens (JWT)**. La API no guarda sesiones: cada petición lleva su token, y el servidor lo verifica antes de responder.
+
+### Roles
+
+| Rol | Inicia sesión | Qué puede hacer |
+| --- | :---: | --- |
+| `admin` | Sí | Todo: gestionar edificios, ascensores, técnicos y órdenes, y registrar partes |
+| `technician` | No | Nada por ahora: es personal asignable a las órdenes, sin contraseña ni acceso propio |
+
+Los dos roles comparten la tabla `users`. Así, cuando los técnicos tengan acceso desde el móvil (una de las [ampliaciones previstas](#estado-del-proyecto-y-próximos-pasos)), bastará con darles contraseña y abrir los endpoints que les correspondan, sin tocar el modelo de datos.
+
+### Flujo completo
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as Administrador
+    participant F as React<br/>AuthProvider · apiFetch
+    participant L as localStorage
+    participant B as API Express
+    participant P as PostgreSQL
+
+    Note over A,P: Inicio de sesión
+    A->>F: Email y contraseña
+    F->>B: POST /api/auth/login
+    B->>P: Busca el usuario por email
+    B->>B: Comprueba que está activo, es admin<br/>y la contraseña coincide (bcrypt)
+    B-->>F: { token, user }
+    F->>L: Guarda el token
+    F-->>A: Redirige al panel
+
+    Note over A,P: Cada petición protegida
+    F->>L: Lee el token
+    F->>B: GET /api/... con Authorization: Bearer token
+    B->>B: requireAdmin verifica firma y caducidad
+    B->>P: Comprueba que el usuario sigue activo y es admin
+    B-->>F: Datos
+
+    Note over A,P: Recargar la página
+    F->>B: GET /api/auth/me
+    B-->>F: Usuario de la sesión, que se restaura sin volver a hacer login
+
+    Note over A,P: Token caducado o no válido
+    B-->>F: 401 Unauthorized
+    F->>L: Borra el token
+    F-->>A: Vuelve al login automáticamente
+```
+
+### En el backend
+
+- **Login** (`auth.controller.js`): valida el formato del email, busca el usuario y compara la contraseña con `bcrypt.compare`. Si todo es correcto, firma un token con el id del usuario (`sub`) y su rol, que caduca según `JWT_EXPIRES_IN` (8 horas por defecto).
+- **Protección de rutas** (`auth.middleware.js`): `requireAdmin` se aplica a todas las rutas salvo `login` y `health`. Extrae el token de la cabecera `Authorization`, lo verifica y **vuelve a consultar el usuario en la base de datos**. Si ya no existe o está desactivado responde 401, y si no es administrador, 403. Si todo está bien, deja el usuario en `req.user` para el controlador.
+
+### En el frontend
+
+- **`AuthProvider`** (Context API) guarda el usuario de la sesión y ofrece `login` y `logout` a toda la aplicación mediante el hook `useAuth`.
+- **Persistencia:** el token se guarda en `localStorage`. Al recargar, `AuthProvider` llama a `/auth/me` para recuperar el usuario. Mientras tanto, la aplicación muestra "Cargando…" en lugar de redirigir al login antes de tiempo.
+- **`ProtectedRoute`** envuelve todas las rutas privadas: si no hay sesión, redirige a `/login`. Y al revés, si ya hay sesión, `/login` redirige al panel.
+- **Cierre de sesión automático:** si cualquier petición recibe un 401, `apiFetch` borra el token y avisa a `AuthProvider`, que limpia la sesión. `ProtectedRoute` reacciona y lleva al login, sin que cada pantalla tenga que gestionarlo.
+
+### Medidas de seguridad
+
+| Medida | Detalle |
+| --- | --- |
+| Contraseñas con hash | bcrypt con 10 rondas de *salt*. Nunca se guarda la contraseña en claro |
+| El hash nunca sale de la API | El modelo `User` lo excluye por defecto de todas las consultas, y solo el login lo pide de forma explícita |
+| Mensaje de error genérico | El login responde siempre "Credenciales incorrectas", sin revelar si el email existe, si el usuario está desactivado o si no es administrador |
+| Algoritmo fijado | El token se verifica solo con `HS256`, y se rechaza cualquier otro algoritmo |
+| Revocación inmediata | Como cada petición vuelve a consultar el usuario, desactivarlo le corta el acceso al instante, aunque su token no haya caducado |
+| Secreto obligatorio | La API no firma ni verifica tokens si falta `JWT_SECRET` |
+| CORS restringido | Solo se aceptan peticiones desde el origen del cliente (`CLIENT_URL`) |
+| Contraseña del administrador inicial | El seed exige al menos 12 caracteres |
+
+> [!NOTE]
+> **Limitación conocida:** guardar el token en `localStorage` es sencillo y funciona bien con una API en otro dominio, pero lo deja accesible a JavaScript si la página sufriera un ataque XSS. La alternativa más robusta sería una cookie `httpOnly`, que está en las [mejoras pendientes](#estado-del-proyecto-y-próximos-pasos).
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
