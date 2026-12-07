@@ -479,7 +479,162 @@ sequenceDiagram
 
 ## Modelo de datos
 
-<!-- TODO -->
+Los datos se reparten entre **4 tablas en PostgreSQL** y **2 colecciones en MongoDB**. En el diagrama, las líneas continuas son relaciones dentro de una misma base de datos, y las discontinuas son enlaces **entre las dos bases**, que mantiene la propia API.
+
+```mermaid
+erDiagram
+    BUILDINGS ||--o{ ELEVATORS : "tiene"
+    ELEVATORS ||--o{ WORK_ORDERS : "tiene"
+    USERS |o--o{ WORK_ORDERS : "técnico asignado"
+    CHECKLIST_TEMPLATES ||--o{ REPORTS : "plantilla usada"
+    WORK_ORDERS ||..o| REPORTS : "workOrderId"
+    USERS ||..o{ REPORTS : "registeredBy"
+
+    BUILDINGS {
+        int id PK
+        varchar name
+        varchar address
+        varchar postal_code "5 dígitos, CP español"
+        varchar contact_name
+        varchar contact_phone "9 dígitos"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    ELEVATORS {
+        int id PK
+        int building_id FK
+        varchar code UK "ASC-0000"
+        enum type "electric | hydraulic"
+        varchar manufacturer
+        varchar model
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    USERS {
+        int id PK
+        varchar name
+        varchar email UK
+        varchar password_hash "solo admin"
+        enum role "admin | technician"
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    WORK_ORDERS {
+        int id PK
+        int elevator_id FK
+        int technician_id FK "opcional"
+        enum type "preventive | breakdown"
+        enum status "pending | in_progress | completed"
+        date scheduled_date
+        text description
+        timestamp completed_at "solo si completed"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    CHECKLIST_TEMPLATES {
+        ObjectId _id PK
+        string name
+        string workType "preventive | breakdown"
+        string elevatorType "solo preventivas"
+        number version
+        array fields "key, label, type, required, options"
+        date createdAt
+        date updatedAt
+    }
+
+    REPORTS {
+        ObjectId _id PK
+        number workOrderId UK "id de la orden en PostgreSQL"
+        number registeredBy "id del usuario en PostgreSQL"
+        ObjectId templateId FK
+        object templateSnapshot "copia de la plantilla"
+        object answers
+        string notes "máx. 1000 caracteres"
+        date submittedAt
+    }
+```
+
+### PostgreSQL: los datos relacionales
+
+| Relación | Tipo | Al borrar |
+| --- | --- | --- |
+| Edificio → Ascensores | 1 : N | `RESTRICT`: un edificio con ascensores no se puede borrar |
+| Ascensor → Órdenes | 1 : N | `RESTRICT`: un ascensor con órdenes no se puede borrar |
+| Técnico (usuario) → Órdenes | 1 : N, opcional | `RESTRICT`: un técnico con órdenes no se puede borrar, solo desactivar |
+
+Además de las restricciones de la base de datos, los modelos de Sequelize validan cada registro antes de guardarlo:
+
+- **Formato de los campos:** código de ascensor `ASC-0000`, código postal español, teléfono de 9 dígitos, email válido. Todo con regex. Más detalle en [Validaciones](#validaciones).
+- **Coherencia de la orden:** una orden que ya no está pendiente debe tener técnico, y `completed_at` solo existe si la orden está completada.
+- **Usuarios:** administradores y técnicos comparten la tabla `users` y se distinguen por `role`. Un administrador tiene que tener contraseña, y un técnico no la necesita porque no inicia sesión. El hash de la contraseña **nunca sale de la API**, porque el modelo lo excluye por defecto de todas las consultas. Los emails se guardan siempre en minúsculas y sin espacios.
+
+### MongoDB: plantillas y partes
+
+Cada **plantilla de checklist** define los campos que hay que rellenar. Hay una para cada combinación de trabajo: preventiva de ascensor eléctrico, preventiva de ascensor hidráulico y avería.
+
+<details>
+<summary><strong>Ejemplo de plantilla</strong> (<code>checklist_templates</code>)</summary>
+
+```json
+{
+  "_id": "6751c0f2a1b2c3d4e5f60001",
+  "name": "Preventivo eléctrico",
+  "workType": "preventive",
+  "elevatorType": "electric",
+  "version": 1,
+  "fields": [
+    { "key": "brakes", "label": "Estado del freno", "type": "select", "required": true, "options": ["Correcto", "Ajustado", "Requiere sustitución"] },
+    { "key": "doors", "label": "¿Las puertas funcionan bien?", "type": "boolean", "required": true },
+    { "key": "emergencyLight", "label": "¿Funciona la luz de emergencia?", "type": "boolean", "required": true },
+    { "key": "motorTemperature", "label": "Temperatura del motor (°C)", "type": "number", "required": false }
+  ]
+}
+```
+
+</details>
+
+Cada **parte** guarda las respuestas de una orden concreta, junto con una copia de la plantilla con la que se rellenó.
+
+<details>
+<summary><strong>Ejemplo de parte</strong> (<code>reports</code>)</summary>
+
+```json
+{
+  "_id": "6751c3a8a1b2c3d4e5f60042",
+  "workOrderId": 17,
+  "registeredBy": 1,
+  "templateId": "6751c0f2a1b2c3d4e5f60001",
+  "templateSnapshot": {
+    "name": "Preventivo eléctrico",
+    "version": 1,
+    "fields": ["… los mismos campos de la plantilla …"]
+  },
+  "answers": {
+    "brakes": "Ajustado",
+    "doors": true,
+    "emergencyLight": true,
+    "motorTemperature": 52
+  },
+  "notes": "Freno con holgura ajustado. Puertas y luz de emergencia verificadas. Próxima revisión en enero.",
+  "submittedAt": "2026-12-07T12:09:00.000Z"
+}
+```
+
+</details>
+
+### Decisiones de diseño
+
+- **Por qué MongoDB para los partes.** Cada plantilla tiene campos distintos, en número y en tipo. En SQL eso obligaría a una tabla genérica de "pregunta-respuesta" o a una columna JSON. En MongoDB cada parte es un documento con exactamente las respuestas que le corresponden.
+- **Copia de la plantilla en cada parte.** Si mañana se añade un campo a la plantilla, los partes antiguos se siguen mostrando tal como se rellenaron, porque llevan su propia copia de los campos.
+- **Plantillas versionadas.** Un índice único sobre `workType + elevatorType + version` impide duplicados, y al registrar un parte la API usa siempre la **última versión** de la plantilla que corresponde.
+- **Un parte por orden.** `workOrderId` es único en `reports`. Si un intento anterior llegó a guardar el parte pero falló al completar la orden, al reintentar se reutiliza ese parte en lugar de crear otro.
+- **Integridad entre las dos bases.** No puede haber claves foráneas entre PostgreSQL y MongoDB, así que la API las sustituye: solo registra un parte para una orden que existe y está en curso, y valida cada respuesta contra los campos de la plantilla (tipo, obligatoriedad y opciones permitidas).
+- **Borrar con cuidado.** `RESTRICT` en todas las relaciones, junto con las comprobaciones previas de los controladores, que devuelven un 409 con un mensaje claro, garantiza que nunca queden registros huérfanos ni historiales incompletos.
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
