@@ -941,6 +941,16 @@ La API tiene **29 endpoints**, documentados con OpenAPI 3, y se pueden probar de
 | **Formato**       | JSON en las peticiones y en las respuestas                                                |
 | **Autenticación** | Cabecera `Authorization: Bearer <token>`, en todos los endpoints salvo `login` y `health` |
 
+### Documentación interactiva con Swagger
+
+La especificación completa está escrita a mano en OpenAPI 3 (`server/docs/openapi.yaml`) y se sirve con Swagger UI en **[`/api/docs`](https://argos-api-izpa.onrender.com/api/docs)**. Para cada endpoint documenta sus parámetros, el cuerpo de la petición, las respuestas posibles y ejemplos, y permite probarlo desde el navegador.
+
+![Swagger UI con los endpoints de la API agrupados por recurso](docs/screenshots/swagger-overview.png)
+
+Para probar un endpoint protegido: haz `POST /auth/login` con las [credenciales de prueba](#credenciales-de-prueba), copia el `token`, pulsa **Authorize**, pégalo y usa **Try it out** en cualquier endpoint.
+
+![Petición de prueba desde Swagger con su respuesta 200](docs/screenshots/swagger-try-it-out.png)
+
 ### Endpoints
 
 <details open>
@@ -1282,7 +1292,7 @@ El tiempo de testing se ha dedicado a la lógica que más se reutiliza y al punt
 - **Resto de componentes y páginas** del frontend.
 - **Tests de extremo a extremo (E2E)**, por ejemplo con Playwright, que recorran el flujo completo de una orden en el navegador.
 
-Mientras tanto, cada funcionalidad se ha **probado a mano en producción**, también desde el móvil, al terminarla, con un repaso completo al final del proyecto.
+Mientras tanto, cada funcionalidad se ha **probado a mano en producción**, también desde el móvil, al terminarla, con un repaso completo al final del proyecto. Además, los endpoints de consulta (`GET`) de la API se han probado desde [Swagger](#documentación-interactiva-con-swagger), en local y en producción. Las operaciones de escritura se han probado desde la propia aplicación, para no alterar los datos de la demo fuera del flujo normal.
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
