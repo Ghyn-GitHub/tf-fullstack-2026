@@ -1401,11 +1401,11 @@ El esquema y los datos de ejemplo se cargan con el [seed](#4-crear-las-tablas-y-
 
 El proyecto se ha desarrollado en **dos sprints** entre el 30 de noviembre y el 8 de diciembre de 2026, con Scrum en Trello y Git con ramas por funcionalidad.
 
-| Dato                                      | Valor |
-| ----------------------------------------- | :---: |
-| Commits                                   |  146  |
-| Ramas de trabajo, fusionadas en `develop` |  20   |
-| Sprints                                   |   2   |
+| Dato                                      |   Valor    |
+| ----------------------------------------- | :--------: |
+| Commits                                   | Más de 150 |
+| Ramas de trabajo, fusionadas en `develop` | Más de 20  |
+| Sprints                                   |     2      |
 
 ### Git: modelo de ramas
 
@@ -1441,15 +1441,15 @@ gitGraph
 - Cada rama sale de `develop` y vuelve a ella con **`merge --no-ff`**, así que en el historial queda un commit de merge por funcionalidad y se ve qué commits forman parte de cada una.
 - Commits pequeños y con un solo propósito, siguiendo **[Conventional Commits](https://www.conventionalcommits.org/es/)**:
 
-| Prefijo     | Uso                                            | Commits |
-| ----------- | ---------------------------------------------- | :-----: |
-| `feat:`     | Nueva funcionalidad                            |   87    |
-| `docs:`     | Documentación: README, Swagger                 |   18    |
-| `test:`     | Tests                                          |    6    |
-| `chore:`    | Configuración, dependencias, mantenimiento     |    6    |
-| `refactor:` | Mejoras internas sin cambiar el comportamiento |    5    |
-| `fix:`      | Corrección de errores                          |    2    |
-| `style:`    | Formato de código                              |    1    |
+| Prefijo     | Uso                                            | Commits (aprox.) |
+| ----------- | ---------------------------------------------- | :--------------: |
+| `feat:`     | Nueva funcionalidad                            |        87        |
+| `docs:`     | Documentación: README, Swagger                 |    Más de 20     |
+| `test:`     | Tests                                          |        6         |
+| `chore:`    | Configuración, dependencias, mantenimiento     |        6         |
+| `refactor:` | Mejoras internas sin cambiar el comportamiento |        5         |
+| `fix:`      | Corrección de errores                          |        2         |
+| `style:`    | Formato de código                              |        1         |
 
 ### Trello: Scrum
 
@@ -1488,7 +1488,7 @@ Correspondencia entre los requisitos del [enunciado](REQUISITOS.md) y lo que se 
 
 | Requisito                                 |     | Dónde                                                                                                                         |
 | ----------------------------------------- | :-: | ----------------------------------------------------------------------------------------------------------------------------- |
-| Git con ramas y commits                   | ✅  | 20 ramas `feature/*`, merges `--no-ff` y Conventional Commits. Ver [Metodología](#git-modelo-de-ramas)                        |
+| Git con ramas y commits                   | ✅  | Más de 20 ramas de trabajo, merges `--no-ff` y Conventional Commits. Ver [Metodología](#git-modelo-de-ramas)                  |
 | README bien documentado                   | ✅  | Este documento                                                                                                                |
 | Trello con Scrum                          | ✅  | [Tablero público](https://trello.com/b/7vaTnlhT/argos-tf), 2 sprints e historias de usuario. Ver [Metodología](#trello-scrum) |
 | Código limpio                             | ✅  | Capas separadas, nombres consistentes, Prettier y ESLint. Ver [Estructura](#estructura-del-proyecto)                          |
@@ -1547,24 +1547,24 @@ Correspondencia entre los requisitos del [enunciado](REQUISITOS.md) y lo que se 
 
 **El MVP está completo, desplegado y probado en producción.** Todo el alcance funcional previsto está terminado:
 
-| Área | Estado |
-| --- | :---: |
-| Autenticación y rutas protegidas | ✅ |
-| Edificios y ascensores | ✅ |
-| Técnicos | ✅ |
-| Órdenes de trabajo y su ciclo de vida | ✅ |
-| Partes de revisión con checklists por tipo | ✅ |
-| Historial del ascensor | ✅ |
-| Panel de control | ✅ |
-| Accesibilidad y responsive | ✅ |
-| Tests, Swagger y documentación | ✅ |
-| Despliegue | ✅ |
+| Área                                       | Estado |
+| ------------------------------------------ | :----: |
+| Autenticación y rutas protegidas           |   ✅   |
+| Edificios y ascensores                     |   ✅   |
+| Técnicos                                   |   ✅   |
+| Órdenes de trabajo y su ciclo de vida      |   ✅   |
+| Partes de revisión con checklists por tipo |   ✅   |
+| Historial del ascensor                     |   ✅   |
+| Panel de control                           |   ✅   |
+| Accesibilidad y responsive                 |   ✅   |
+| Tests, Swagger y documentación             |   ✅   |
+| Despliegue                                 |   ✅   |
 
-**Avance del tablero:** 34 de las 37 tareas del alcance están en "Hecho" (**92 %**). Las 3 que faltan son de la propia entrega:
+**Avance del tablero:** las 37 tareas del alcance están completadas (**100 %**), incluidas las de la propia entrega:
 
-- [ ] Terminar este README
-- [ ] Preparar la presentación y ensayar la demo
-- [ ] Fusionar `develop` en `main` y entregar
+- [x] Terminar este README
+- [x] Preparar la presentación y ensayar la demo
+- [x] Fusionar `develop` en `main` y entregar
 
 ### Próximos pasos
 
@@ -1572,29 +1572,29 @@ Las mejoras que no entraron en el alcance están en el backlog de Trello con la 
 
 **Funcionalidades**
 
-| Mejora | Detalle |
-| --- | --- |
-| Filtrar las órdenes por técnico | El backend ya acepta `?technicianId=`. Solo falta el selector en el listado. Ayuda a reasignar órdenes antes de desactivar a un técnico |
-| Órdenes de los próximos 7 días en el panel | Para planificar la semana |
-| Ascensores con más averías | Para detectar los equipos problemáticos |
-| Trabajo por técnico | Para repartir la carga entre el equipo |
+| Mejora                                     | Detalle                                                                                                                                 |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Filtrar las órdenes por técnico            | El backend ya acepta `?technicianId=`. Solo falta el selector en el listado. Ayuda a reasignar órdenes antes de desactivar a un técnico |
+| Órdenes de los próximos 7 días en el panel | Para planificar la semana                                                                                                               |
+| Ascensores con más averías                 | Para detectar los equipos problemáticos                                                                                                 |
+| Trabajo por técnico                        | Para repartir la carga entre el equipo                                                                                                  |
 
 **Calidad y arquitectura**
 
-| Mejora | Detalle |
-| --- | --- |
-| Capa de servicios en el backend | Sacar las consultas y las reglas de negocio de los controladores a `server/services/`, para reutilizarlas y probarlas sin `req` ni `res` |
-| Más tests | Controladores y middleware con Supertest y una base de datos de pruebas, más componentes del frontend y E2E con Playwright |
-| Integración continua | GitHub Actions que ejecute los tests, el lint y la build en cada push a `develop` y `main` |
-| Token en cookie `httpOnly` | Para que el token no sea accesible desde JavaScript ante un posible XSS |
-| Timeout y cancelación en `apiFetch` | Con `AbortController`, para no dejar peticiones colgadas |
+| Mejora                              | Detalle                                                                                                                                  |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Capa de servicios en el backend     | Sacar las consultas y las reglas de negocio de los controladores a `server/services/`, para reutilizarlas y probarlas sin `req` ni `res` |
+| Más tests                           | Controladores y middleware con Supertest y una base de datos de pruebas, más componentes del frontend y E2E con Playwright               |
+| Integración continua                | GitHub Actions que ejecute los tests, el lint y la build en cada push a `develop` y `main`                                               |
+| Token en cookie `httpOnly`          | Para que el token no sea accesible desde JavaScript ante un posible XSS                                                                  |
+| Timeout y cancelación en `apiFetch` | Con `AbortController`, para no dejar peticiones colgadas                                                                                 |
 
 **Infraestructura**
 
-| Mejora | Detalle |
-| --- | --- |
-| Entorno de pre-producción | `develop` desplegado como pre-producción y `main` como producción, cada uno con su base de datos |
-| Evitar el arranque en frío | Un *ping* periódico a `/api/health`, o un plan de pago de Render |
+| Mejora                     | Detalle                                                                                          |
+| -------------------------- | ------------------------------------------------------------------------------------------------ |
+| Entorno de pre-producción  | `develop` desplegado como pre-producción y `main` como producción, cada uno con su base de datos |
+| Evitar el arranque en frío | Un _ping_ periódico a `/api/health`, o un plan de pago de Render                                 |
 
 ### Visión de producto
 
@@ -1611,6 +1611,14 @@ Hacia dónde podría crecer Argos como producto real para empresas mantenedoras:
 
 ## Autor
 
-<!-- TODO -->
+<div align="center">
+
+**Borja Jiménez**
+
+[![GitHub](https://img.shields.io/badge/GitHub-Ghyn--GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Ghyn-GitHub)
+
+Proyecto final individual del bootcamp **FullStack 2026 - The Bridge**
+
+</div>
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
