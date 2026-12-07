@@ -112,17 +112,17 @@ Argos combina **PostgreSQL** y **MongoDB**, y cada una se usa para lo que mejor 
 
 La aplicación está desplegada en Render y se puede probar sin instalar nada:
 
-| Servicio | URL |
-| --- | --- |
-| Aplicación web (React) | https://argos-app-4lg8.onrender.com |
-| API REST (Express) | https://argos-api-izpa.onrender.com/api |
-| Documentación de la API (Swagger) | https://argos-api-izpa.onrender.com/api/docs |
-| Estado de la API | https://argos-api-izpa.onrender.com/api/health |
+| Servicio                          | URL                                            |
+| --------------------------------- | ---------------------------------------------- |
+| Aplicación web (React)            | https://argos-app-4lg8.onrender.com            |
+| API REST (Express)                | https://argos-api-izpa.onrender.com/api        |
+| Documentación de la API (Swagger) | https://argos-api-izpa.onrender.com/api/docs   |
+| Estado de la API                  | https://argos-api-izpa.onrender.com/api/health |
 
 ### Credenciales de prueba
 
-| Rol | Email | Contraseña |
-| --- | --- | --- |
+| Rol           | Email             | Contraseña                 |
+| ------------- | ----------------- | -------------------------- |
 | Administrador | `admin@argos.com` | `BORzYjVZ24GuB-Mwexx_N2Ei` |
 
 La base de datos de la demo es de pruebas y se rellena con datos de ejemplo mediante el [seed](#puesta-en-marcha-en-local): edificios, ascensores, técnicos, órdenes en distintos estados y partes ya registrados. Puedes crear, editar y borrar con libertad.
@@ -185,15 +185,15 @@ La base de datos de la demo es de pruebas y se rellena con datos de ejemplo medi
 
 La API protege la coherencia de los datos con estas reglas, y la interfaz muestra un mensaje claro cuando se incumple alguna:
 
-| Regla | Motivo |
-| --- | --- |
-| No se puede borrar un edificio que tiene ascensores | Evita dejar ascensores sin edificio |
-| No se puede borrar un ascensor que tiene órdenes | Conserva su historial |
-| No se puede borrar un técnico con órdenes, solo desactivarlo | Las órdenes antiguas siguen mostrando quién las hizo |
-| No se puede desactivar un técnico con órdenes pendientes o en curso | Ninguna orden abierta se queda sin técnico disponible |
-| Una orden solo se puede iniciar si está pendiente y tiene un técnico activo asignado | Nadie empieza un trabajo sin responsable |
-| Solo se pueden borrar órdenes pendientes | El trabajo empezado o terminado no desaparece |
-| Una orden completada ya no se puede modificar | El parte registrado no se puede alterar después |
+| Regla                                                                                          | Motivo                                                    |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| No se puede borrar un edificio que tiene ascensores                                            | Evita dejar ascensores sin edificio                       |
+| No se puede borrar un ascensor que tiene órdenes                                               | Conserva su historial                                     |
+| No se puede borrar un técnico con órdenes, solo desactivarlo                                   | Las órdenes antiguas siguen mostrando quién las hizo      |
+| No se puede desactivar un técnico con órdenes pendientes o en curso                            | Ninguna orden abierta se queda sin técnico disponible     |
+| Una orden solo se puede iniciar si está pendiente y tiene un técnico activo asignado           | Nadie empieza un trabajo sin responsable                  |
+| Solo se pueden borrar órdenes pendientes                                                       | El trabajo empezado o terminado no desaparece             |
+| Una orden completada ya no se puede modificar                                                  | El parte registrado no se puede alterar después           |
 | El parte solo se registra en órdenes en curso, y sus respuestas se validan contra la plantilla | No hay partes incompletos ni con datos de otro formulario |
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
@@ -281,7 +281,7 @@ El historial reúne la ficha del ascensor y todas sus órdenes, con su parte o e
 
 ### En el móvil
 
-La aplicación está diseñada *mobile-first*: el menú se recoge en un botón de hamburguesa, y las tablas se desplazan en horizontal sin romper la página.
+La aplicación está diseñada _mobile-first_: el menú se recoge en un botón de hamburguesa, y las tablas se desplazan en horizontal sin romper la página.
 
 <p align="center">
   <img src="docs/screenshots/mobile-dashboard.png" alt="Panel de control en el móvil" width="30%" />
@@ -299,54 +299,54 @@ Aplicación **full stack en JavaScript**: React en el cliente, Express en el ser
 
 ### Frontend
 
-| Tecnología | Versión | Para qué se usa |
-| --- | --- | --- |
-| [React](https://react.dev) | 19.3 | Interfaz basada en componentes, hooks y Context para la sesión |
-| [Vite](https://vite.dev) | 8.4 | Servidor de desarrollo y build de producción |
-| [React Router](https://reactrouter.com) | 8.5 | Enrutamiento, rutas protegidas y filtros guardados en la URL |
-| [Tailwind CSS](https://tailwindcss.com) | 4.3 | Estilos *mobile-first* con clases de utilidad. Su capa base (Preflight) hace de `reset.css` |
-| Fetch API | nativa | Peticiones HTTP a la API, centralizadas en un único cliente (`services/api.js`) que añade el token |
+| Tecnología                              | Versión | Para qué se usa                                                                                    |
+| --------------------------------------- | ------- | -------------------------------------------------------------------------------------------------- |
+| [React](https://react.dev)              | 19.3    | Interfaz basada en componentes, hooks y Context para la sesión                                     |
+| [Vite](https://vite.dev)                | 8.4     | Servidor de desarrollo y build de producción                                                       |
+| [React Router](https://reactrouter.com) | 8.5     | Enrutamiento, rutas protegidas y filtros guardados en la URL                                       |
+| [Tailwind CSS](https://tailwindcss.com) | 4.3     | Estilos _mobile-first_ con clases de utilidad. Su capa base (Preflight) hace de `reset.css`        |
+| Fetch API                               | nativa  | Peticiones HTTP a la API, centralizadas en un único cliente (`services/api.js`) que añade el token |
 
 ### Backend
 
-| Tecnología | Versión | Para qué se usa |
-| --- | --- | --- |
-| [Node.js](https://nodejs.org) | 24 | Entorno de ejecución del servidor |
-| [Express](https://expressjs.com) | 5.3 | API REST: rutas, controladores y middlewares |
-| [Sequelize](https://sequelize.org) | 6.37 | ORM para PostgreSQL: modelos, relaciones y validaciones |
-| [Mongoose](https://mongoosejs.com) | 9.13 | ODM para MongoDB: esquemas de plantillas y partes |
-| [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken) | 9.0 | Firma y verificación de los tokens JWT |
-| [bcryptjs](https://github.com/dcodeIO/bcrypt.js) | 3.0 | Hash de contraseñas |
-| [cors](https://github.com/expressjs/cors) | 2.8 | Solo admite peticiones del dominio del cliente |
-| [dotenv](https://github.com/motdotla/dotenv) | 18.0 | Carga de variables de entorno desde `.env` |
+| Tecnología                                                                                                             | Versión   | Para qué se usa                                                     |
+| ---------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------- |
+| [Node.js](https://nodejs.org)                                                                                          | 24        | Entorno de ejecución del servidor                                   |
+| [Express](https://expressjs.com)                                                                                       | 5.3       | API REST: rutas, controladores y middlewares                        |
+| [Sequelize](https://sequelize.org)                                                                                     | 6.37      | ORM para PostgreSQL: modelos, relaciones y validaciones             |
+| [Mongoose](https://mongoosejs.com)                                                                                     | 9.13      | ODM para MongoDB: esquemas de plantillas y partes                   |
+| [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken)                                                             | 9.0       | Firma y verificación de los tokens JWT                              |
+| [bcryptjs](https://github.com/dcodeIO/bcrypt.js)                                                                       | 3.0       | Hash de contraseñas                                                 |
+| [cors](https://github.com/expressjs/cors)                                                                              | 2.8       | Solo admite peticiones del dominio del cliente                      |
+| [dotenv](https://github.com/motdotla/dotenv)                                                                           | 18.0      | Carga de variables de entorno desde `.env`                          |
 | [swagger-ui-express](https://github.com/scottie1984/swagger-ui-express) + [js-yaml](https://github.com/nodeca/js-yaml) | 5.0 / 5.5 | Documentación interactiva de la API a partir de `docs/openapi.yaml` |
 
 ### Bases de datos
 
-| Tecnología | Qué guarda |
-| --- | --- |
+| Tecnología                               | Qué guarda                                                                        |
+| ---------------------------------------- | --------------------------------------------------------------------------------- |
 | [PostgreSQL](https://www.postgresql.org) | Usuarios, edificios, ascensores y órdenes de trabajo: datos relacionados entre sí |
-| [MongoDB](https://www.mongodb.com) | Plantillas de checklist y partes de revisión: documentos con estructura variable |
+| [MongoDB](https://www.mongodb.com)       | Plantillas de checklist y partes de revisión: documentos con estructura variable  |
 
 ### Testing
 
-| Tecnología | Versión | Dónde |
-| --- | --- | --- |
-| [Jest](https://jestjs.io) | 30.5 | Backend: tests unitarios de las utilidades |
-| [Vitest](https://vitest.dev) | 5.1 | Frontend: ejecutor de tests integrado con Vite |
+| Tecnología                                     | Versión                                     | Dónde                                                              |
+| ---------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------ |
+| [Jest](https://jestjs.io)                      | 30.5                                        | Backend: tests unitarios de las utilidades                         |
+| [Vitest](https://vitest.dev)                   | 5.1                                         | Frontend: ejecutor de tests integrado con Vite                     |
 | [Testing Library](https://testing-library.com) | React 16.3 · user-event 14.6 · jest-dom 8.0 | Frontend: tests de componentes desde el punto de vista del usuario |
-| [jsdom](https://github.com/jsdom/jsdom) | 31.0 | Frontend: simula el navegador en los tests |
+| [jsdom](https://github.com/jsdom/jsdom)        | 31.0                                        | Frontend: simula el navegador en los tests                         |
 
 ### Herramientas de desarrollo
 
-| Herramienta | Para qué se usa |
-| --- | --- |
-| [nodemon](https://nodemon.io) | Reinicia el servidor al guardar cambios |
-| [ESLint](https://eslint.org) | Análisis estático del cliente, con las reglas de hooks de React |
-| [Prettier](https://prettier.io) | Formato de código común en todo el repositorio |
-| [Git](https://git-scm.com) + [GitHub](https://github.com) | Control de versiones con ramas por funcionalidad |
-| [Trello](https://trello.com) | Tablero Scrum del proyecto |
-| [Render](https://render.com) | Despliegue del cliente y la API |
+| Herramienta                                               | Para qué se usa                                                 |
+| --------------------------------------------------------- | --------------------------------------------------------------- |
+| [nodemon](https://nodemon.io)                             | Reinicia el servidor al guardar cambios                         |
+| [ESLint](https://eslint.org)                              | Análisis estático del cliente, con las reglas de hooks de React |
+| [Prettier](https://prettier.io)                           | Formato de código común en todo el repositorio                  |
+| [Git](https://git-scm.com) + [GitHub](https://github.com) | Control de versiones con ramas por funcionalidad                |
+| [Trello](https://trello.com)                              | Tablero Scrum del proyecto                                      |
+| [Render](https://render.com)                              | Despliegue del cliente y la API                                 |
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
@@ -374,12 +374,12 @@ flowchart LR
     BE -->|"Mongoose"| MG
 ```
 
-| Pieza | Alojamiento | Qué hace |
-| --- | --- | --- |
-| Cliente React | Render (Static Site) | Sirve la aplicación ya compilada por Vite. Todo el enrutamiento ocurre en el navegador |
-| API Express | Render (Web Service) | Recibe las peticiones, comprueba el token, aplica las reglas de negocio y habla con las dos bases de datos |
-| PostgreSQL | Supabase | Usuarios, edificios, ascensores y órdenes de trabajo |
-| MongoDB | MongoDB Atlas | Plantillas de checklist y partes de revisión |
+| Pieza         | Alojamiento          | Qué hace                                                                                                   |
+| ------------- | -------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Cliente React | Render (Static Site) | Sirve la aplicación ya compilada por Vite. Todo el enrutamiento ocurre en el navegador                     |
+| API Express   | Render (Web Service) | Recibe las peticiones, comprueba el token, aplica las reglas de negocio y habla con las dos bases de datos |
+| PostgreSQL    | Supabase             | Usuarios, edificios, ascensores y órdenes de trabajo                                                       |
+| MongoDB       | MongoDB Atlas        | Plantillas de checklist y partes de revisión                                                               |
 
 ### Backend: la API por dentro
 
@@ -403,15 +403,15 @@ flowchart TD
     ERR -.-> RES
 ```
 
-| Capa | Carpeta | Responsabilidad |
-| --- | --- | --- |
-| Entrada | `server.js`, `app.js` | Conecta las dos bases de datos antes de abrir el puerto, y registra CORS, el parser de JSON, las rutas y Swagger |
-| Rutas | `routes/` | Asocian cada método y URL a su controlador, y protegen el recurso con `requireAdmin` |
-| Middlewares | `middlewares/` | `requireAdmin` verifica el JWT y que el usuario siga activo y sea administrador. `error.middleware` convierte cualquier error en una respuesta JSON coherente |
-| Controladores | `controllers/` | Leen la petición, aplican las reglas de negocio y construyen la respuesta |
-| Modelos | `models/sql`, `models/mongo` | Definen tablas, relaciones, esquemas y validaciones |
-| Utilidades | `utils/` | Funciones puras y reutilizables: paginación, validación de respuestas del parte, fechas, tokens… |
-| Configuración | `config/` | Conexión a PostgreSQL y a MongoDB |
+| Capa          | Carpeta                      | Responsabilidad                                                                                                                                               |
+| ------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Entrada       | `server.js`, `app.js`        | Conecta las dos bases de datos antes de abrir el puerto, y registra CORS, el parser de JSON, las rutas y Swagger                                              |
+| Rutas         | `routes/`                    | Asocian cada método y URL a su controlador, y protegen el recurso con `requireAdmin`                                                                          |
+| Middlewares   | `middlewares/`               | `requireAdmin` verifica el JWT y que el usuario siga activo y sea administrador. `error.middleware` convierte cualquier error en una respuesta JSON coherente |
+| Controladores | `controllers/`               | Leen la petición, aplican las reglas de negocio y construyen la respuesta                                                                                     |
+| Modelos       | `models/sql`, `models/mongo` | Definen tablas, relaciones, esquemas y validaciones                                                                                                           |
+| Utilidades    | `utils/`                     | Funciones puras y reutilizables: paginación, validación de respuestas del parte, fechas, tokens…                                                              |
+| Configuración | `config/`                    | Conexión a PostgreSQL y a MongoDB                                                                                                                             |
 
 **Gestión de errores centralizada.** Express 5 captura por sí solo los errores de las funciones `async`, así que los controladores no necesitan `try/catch`: cuando algo no cuadra lanzan un `HttpError(409, 'mensaje')`. El middleware de errores lo traduce todo a un formato único `{ message, errors? }`, tanto esos errores propios como los de validación de Sequelize y Mongoose, los duplicados o los identificadores mal formados. Los errores inesperados devuelven un 500 genérico y no exponen detalles internos.
 
@@ -432,15 +432,15 @@ flowchart TD
     API -->|"HTTP + JWT"| BACK(["API Express"])
 ```
 
-| Capa | Carpeta | Responsabilidad |
-| --- | --- | --- |
-| Arranque | `main.jsx`, `App.jsx` | Monta el router y el contexto de sesión, y define las rutas públicas y protegidas |
-| Sesión | `context/` | `AuthProvider` guarda el usuario, hace login y logout, y recupera la sesión al recargar |
-| Páginas | `pages/` | Una por pantalla. Cargan los datos, gestionan la navegación y deciden qué mostrar |
-| Componentes | `components/` | Piezas presentacionales que reciben datos por props y avisan por callbacks. `ui/` reúne las genéricas: `FormField`, `SelectField`, `Pagination`, `ConfirmDialog` |
-| Hooks | `hooks/` | `useList` gestiona los listados paginados con filtros en la URL, `useFetch` carga un recurso y `useAuth` da acceso a la sesión |
-| Servicios | `services/` | Una función por endpoint. `api.js` centraliza `fetch`: añade el token, convierte el JSON y cierra la sesión si la API responde 401 |
-| Utilidades | `utils/` | Validadores (las mismas regex que el backend), formato de fechas y textos de estados y tipos |
+| Capa        | Carpeta               | Responsabilidad                                                                                                                                                  |
+| ----------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arranque    | `main.jsx`, `App.jsx` | Monta el router y el contexto de sesión, y define las rutas públicas y protegidas                                                                                |
+| Sesión      | `context/`            | `AuthProvider` guarda el usuario, hace login y logout, y recupera la sesión al recargar                                                                          |
+| Páginas     | `pages/`              | Una por pantalla. Cargan los datos, gestionan la navegación y deciden qué mostrar                                                                                |
+| Componentes | `components/`         | Piezas presentacionales que reciben datos por props y avisan por callbacks. `ui/` reúne las genéricas: `FormField`, `SelectField`, `Pagination`, `ConfirmDialog` |
+| Hooks       | `hooks/`              | `useList` gestiona los listados paginados con filtros en la URL, `useFetch` carga un recurso y `useAuth` da acceso a la sesión                                   |
+| Servicios   | `services/`           | Una función por endpoint. `api.js` centraliza `fetch`: añade el token, convierte el JSON y cierra la sesión si la API responde 401                               |
+| Utilidades  | `utils/`              | Validadores (las mismas regex que el backend), formato de fechas y textos de estados y tipos                                                                     |
 
 ### Ejemplo de flujo completo: registrar un parte
 
@@ -561,10 +561,10 @@ erDiagram
 
 ### PostgreSQL: los datos relacionales
 
-| Relación | Tipo | Al borrar |
-| --- | --- | --- |
-| Edificio → Ascensores | 1 : N | `RESTRICT`: un edificio con ascensores no se puede borrar |
-| Ascensor → Órdenes | 1 : N | `RESTRICT`: un ascensor con órdenes no se puede borrar |
+| Relación                    | Tipo            | Al borrar                                                              |
+| --------------------------- | --------------- | ---------------------------------------------------------------------- |
+| Edificio → Ascensores       | 1 : N           | `RESTRICT`: un edificio con ascensores no se puede borrar              |
+| Ascensor → Órdenes          | 1 : N           | `RESTRICT`: un ascensor con órdenes no se puede borrar                 |
 | Técnico (usuario) → Órdenes | 1 : N, opcional | `RESTRICT`: un técnico con órdenes no se puede borrar, solo desactivar |
 
 Además de las restricciones de la base de datos, los modelos de Sequelize validan cada registro antes de guardarlo:
@@ -588,10 +588,31 @@ Cada **plantilla de checklist** define los campos que hay que rellenar. Hay una 
   "elevatorType": "electric",
   "version": 1,
   "fields": [
-    { "key": "brakes", "label": "Estado del freno", "type": "select", "required": true, "options": ["Correcto", "Ajustado", "Requiere sustitución"] },
-    { "key": "doors", "label": "¿Las puertas funcionan bien?", "type": "boolean", "required": true },
-    { "key": "emergencyLight", "label": "¿Funciona la luz de emergencia?", "type": "boolean", "required": true },
-    { "key": "motorTemperature", "label": "Temperatura del motor (°C)", "type": "number", "required": false }
+    {
+      "key": "brakes",
+      "label": "Estado del freno",
+      "type": "select",
+      "required": true,
+      "options": ["Correcto", "Ajustado", "Requiere sustitución"]
+    },
+    {
+      "key": "doors",
+      "label": "¿Las puertas funcionan bien?",
+      "type": "boolean",
+      "required": true
+    },
+    {
+      "key": "emergencyLight",
+      "label": "¿Funciona la luz de emergencia?",
+      "type": "boolean",
+      "required": true
+    },
+    {
+      "key": "motorTemperature",
+      "label": "Temperatura del motor (°C)",
+      "type": "number",
+      "required": false
+    }
   ]
 }
 ```
@@ -785,16 +806,16 @@ JWT_SECRET=un-secreto-largo-y-aleatorio
 JWT_EXPIRES_IN=8h
 ```
 
-| Variable | Obligatoria | Descripción |
-| --- | --- | --- |
-| `PORT` | No | Puerto de la API. Por defecto, `3000` |
-| `CLIENT_URL` | Sí | Origen del cliente. CORS solo acepta peticiones desde esta URL |
-| `MONGO_URI` | Sí | Cadena de conexión de MongoDB. En Atlas: *Connect → Drivers* |
-| `DATABASE_URL` | Sí | Cadena de conexión de PostgreSQL. En Supabase: *Connect → Connection string* |
-| `SEED_ADMIN_EMAIL` | Para el seed | Email del administrador que crea el seed |
-| `SEED_ADMIN_PASSWORD` | Para el seed | Contraseña del administrador, de **al menos 12 caracteres** |
-| `JWT_SECRET` | Sí | Clave con la que se firman los tokens |
-| `JWT_EXPIRES_IN` | No | Duración de la sesión. Por defecto, `8h` |
+| Variable              | Obligatoria  | Descripción                                                                  |
+| --------------------- | ------------ | ---------------------------------------------------------------------------- |
+| `PORT`                | No           | Puerto de la API. Por defecto, `3000`                                        |
+| `CLIENT_URL`          | Sí           | Origen del cliente. CORS solo acepta peticiones desde esta URL               |
+| `MONGO_URI`           | Sí           | Cadena de conexión de MongoDB. En Atlas: _Connect → Drivers_                 |
+| `DATABASE_URL`        | Sí           | Cadena de conexión de PostgreSQL. En Supabase: _Connect → Connection string_ |
+| `SEED_ADMIN_EMAIL`    | Para el seed | Email del administrador que crea el seed                                     |
+| `SEED_ADMIN_PASSWORD` | Para el seed | Contraseña del administrador, de **al menos 12 caracteres**                  |
+| `JWT_SECRET`          | Sí           | Clave con la que se firman los tokens                                        |
+| `JWT_EXPIRES_IN`      | No           | Duración de la sesión. Por defecto, `8h`                                     |
 
 Para generar un `JWT_SECRET` seguro:
 
@@ -811,8 +832,8 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 VITE_API_URL=http://localhost:3000/api
 ```
 
-| Variable | Descripción |
-| --- | --- |
+| Variable       | Descripción                                                                        |
+| -------------- | ---------------------------------------------------------------------------------- |
 | `VITE_API_URL` | URL base de la API, terminada en `/api`. Vite la incrusta en el código al compilar |
 
 </details>
@@ -858,11 +879,11 @@ cd client
 npm run dev
 ```
 
-| Servicio | URL |
-| --- | --- |
-| Aplicación web | http://localhost:5173 |
-| API | http://localhost:3000/api |
-| Swagger | http://localhost:3000/api/docs |
+| Servicio         | URL                              |
+| ---------------- | -------------------------------- |
+| Aplicación web   | http://localhost:5173            |
+| API              | http://localhost:3000/api        |
+| Swagger          | http://localhost:3000/api/docs   |
 | Estado de la API | http://localhost:3000/api/health |
 
 Entra en http://localhost:5173 con el `SEED_ADMIN_EMAIL` y el `SEED_ADMIN_PASSWORD` que pusiste en `server/.env`.
@@ -872,14 +893,14 @@ Entra en http://localhost:5173 con el `SEED_ADMIN_EMAIL` y el `SEED_ADMIN_PASSWO
 
 <br />
 
-| Síntoma | Causa probable |
-| --- | --- |
-| `Falta la variable DATABASE_URL` (o `MONGO_URI`, `JWT_SECRET`) | No existe `server/.env` o le falta esa variable |
-| `No se pudo iniciar el servidor` al conectar a PostgreSQL | La cadena de conexión es incorrecta, o la base de datos no acepta SSL |
-| Error de MongoDB al arrancar | En Atlas, tu IP no está en *Network Access* |
-| Errores de "relation does not exist" | No se ha ejecutado el seed, que es quien crea las tablas |
-| El login falla con un error de red o de CORS | `VITE_API_URL` no apunta a la API, o `CLIENT_URL` no coincide con la URL del cliente |
-| `SEED_ADMIN_PASSWORD necesita al menos 12 caracteres` | La contraseña del administrador es demasiado corta |
+| Síntoma                                                        | Causa probable                                                                       |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `Falta la variable DATABASE_URL` (o `MONGO_URI`, `JWT_SECRET`) | No existe `server/.env` o le falta esa variable                                      |
+| `No se pudo iniciar el servidor` al conectar a PostgreSQL      | La cadena de conexión es incorrecta, o la base de datos no acepta SSL                |
+| Error de MongoDB al arrancar                                   | En Atlas, tu IP no está en _Network Access_                                          |
+| Errores de "relation does not exist"                           | No se ha ejecutado el seed, que es quien crea las tablas                             |
+| El login falla con un error de red o de CORS                   | `VITE_API_URL` no apunta a la API, o `CLIENT_URL` no coincide con la URL del cliente |
+| `SEED_ADMIN_PASSWORD necesita al menos 12 caracteres`          | La contraseña del administrador es demasiado corta                                   |
 
 </details>
 
@@ -891,22 +912,22 @@ Cada proyecto tiene sus propios scripts. Se ejecutan con `npm run <script>` desd
 
 ### Backend (`server/`)
 
-| Script | Comando | Qué hace |
-| --- | --- | --- |
-| `npm run dev` | `nodemon server.js` | Arranca la API en modo desarrollo y la reinicia al guardar cambios |
-| `npm start` | `node server.js` | Arranca la API en modo producción. Es el que usa Render |
+| Script               | Comando             | Qué hace                                                                       |
+| -------------------- | ------------------- | ------------------------------------------------------------------------------ |
+| `npm run dev`        | `nodemon server.js` | Arranca la API en modo desarrollo y la reinicia al guardar cambios             |
+| `npm start`          | `node server.js`    | Arranca la API en modo producción. Es el que usa Render                        |
 | `npm run seed:reset` | `node seed/seed.js` | **Borra** las dos bases de datos, crea las tablas y carga los datos de ejemplo |
-| `npm test` | `jest` | Ejecuta los tests unitarios del backend |
+| `npm test`           | `jest`              | Ejecuta los tests unitarios del backend                                        |
 
 ### Frontend (`client/`)
 
-| Script | Comando | Qué hace |
-| --- | --- | --- |
-| `npm run dev` | `vite` | Arranca el servidor de desarrollo en http://localhost:5173, con recarga en caliente |
-| `npm run build` | `vite build` | Genera la versión de producción en `dist/`. Es el que usa Render |
-| `npm run preview` | `vite preview` | Sirve en local el contenido de `dist/` para probar la build antes de desplegar |
-| `npm run lint` | `eslint .` | Analiza el código con ESLint |
-| `npm test` | `vitest run` | Ejecuta los tests del frontend una sola vez |
+| Script            | Comando        | Qué hace                                                                            |
+| ----------------- | -------------- | ----------------------------------------------------------------------------------- |
+| `npm run dev`     | `vite`         | Arranca el servidor de desarrollo en http://localhost:5173, con recarga en caliente |
+| `npm run build`   | `vite build`   | Genera la versión de producción en `dist/`. Es el que usa Render                    |
+| `npm run preview` | `vite preview` | Sirve en local el contenido de `dist/` para probar la build antes de desplegar      |
+| `npm run lint`    | `eslint .`     | Analiza el código con ESLint                                                        |
+| `npm test`        | `vitest run`   | Ejecuta los tests del frontend una sola vez                                         |
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
@@ -914,10 +935,10 @@ Cada proyecto tiene sus propios scripts. Se ejecutan con `npm run <script>` desd
 
 La API tiene **29 endpoints**, documentados con OpenAPI 3, y se pueden probar desde el navegador en **[Swagger](https://argos-api-izpa.onrender.com/api/docs)**.
 
-| | |
-| --- | --- |
-| **URL base** | `https://argos-api-izpa.onrender.com/api` (en local, `http://localhost:3000/api`) |
-| **Formato** | JSON en las peticiones y en las respuestas |
+|                   |                                                                                           |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| **URL base**      | `https://argos-api-izpa.onrender.com/api` (en local, `http://localhost:3000/api`)         |
+| **Formato**       | JSON en las peticiones y en las respuestas                                                |
 | **Autenticación** | Cabecera `Authorization: Bearer <token>`, en todos los endpoints salvo `login` y `health` |
 
 ### Endpoints
@@ -925,89 +946,89 @@ La API tiene **29 endpoints**, documentados con OpenAPI 3, y se pueden probar de
 <details open>
 <summary><strong>Sistema y autenticación</strong></summary>
 
-| Método | Ruta | Descripción | Auth |
-| --- | --- | --- | :---: |
-| `GET` | `/health` | Comprueba que la API está en marcha | No |
-| `POST` | `/auth/login` | Inicia sesión y devuelve el token y el usuario | No |
-| `GET` | `/auth/me` | Devuelve el usuario de la sesión actual | Sí |
-| `GET` | `/dashboard` | Indicadores del panel y órdenes que requieren atención | Sí |
+| Método | Ruta          | Descripción                                            | Auth |
+| ------ | ------------- | ------------------------------------------------------ | :--: |
+| `GET`  | `/health`     | Comprueba que la API está en marcha                    |  No  |
+| `POST` | `/auth/login` | Inicia sesión y devuelve el token y el usuario         |  No  |
+| `GET`  | `/auth/me`    | Devuelve el usuario de la sesión actual                |  Sí  |
+| `GET`  | `/dashboard`  | Indicadores del panel y órdenes que requieren atención |  Sí  |
 
 </details>
 
 <details open>
 <summary><strong>Edificios</strong></summary>
 
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| `GET` | `/buildings` | Listado paginado, con búsqueda y ordenación |
-| `GET` | `/buildings/:id` | Detalle del edificio |
-| `POST` | `/buildings` | Crea un edificio |
-| `PUT` | `/buildings/:id` | Actualiza un edificio |
-| `DELETE` | `/buildings/:id` | Elimina un edificio sin ascensores |
+| Método   | Ruta             | Descripción                                 |
+| -------- | ---------------- | ------------------------------------------- |
+| `GET`    | `/buildings`     | Listado paginado, con búsqueda y ordenación |
+| `GET`    | `/buildings/:id` | Detalle del edificio                        |
+| `POST`   | `/buildings`     | Crea un edificio                            |
+| `PUT`    | `/buildings/:id` | Actualiza un edificio                       |
+| `DELETE` | `/buildings/:id` | Elimina un edificio sin ascensores          |
 
 </details>
 
 <details open>
 <summary><strong>Ascensores</strong></summary>
 
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| `GET` | `/elevators` | Listado paginado, con búsqueda, filtros y ordenación |
-| `GET` | `/elevators/:id` | Detalle del ascensor |
-| `GET` | `/elevators/:id/history` | Ficha del ascensor y sus órdenes, paginadas y con su parte |
-| `POST` | `/elevators` | Crea un ascensor dentro de un edificio |
-| `PUT` | `/elevators/:id` | Actualiza un ascensor |
-| `DELETE` | `/elevators/:id` | Elimina un ascensor sin órdenes |
+| Método   | Ruta                     | Descripción                                                |
+| -------- | ------------------------ | ---------------------------------------------------------- |
+| `GET`    | `/elevators`             | Listado paginado, con búsqueda, filtros y ordenación       |
+| `GET`    | `/elevators/:id`         | Detalle del ascensor                                       |
+| `GET`    | `/elevators/:id/history` | Ficha del ascensor y sus órdenes, paginadas y con su parte |
+| `POST`   | `/elevators`             | Crea un ascensor dentro de un edificio                     |
+| `PUT`    | `/elevators/:id`         | Actualiza un ascensor                                      |
+| `DELETE` | `/elevators/:id`         | Elimina un ascensor sin órdenes                            |
 
 </details>
 
 <details open>
 <summary><strong>Técnicos</strong></summary>
 
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| `GET` | `/technicians` | Listado paginado, con búsqueda, filtro por estado y ordenación |
-| `GET` | `/technicians/:id` | Detalle del técnico |
-| `POST` | `/technicians` | Crea un técnico |
-| `PUT` | `/technicians/:id` | Actualiza un técnico, también para activarlo o desactivarlo |
-| `DELETE` | `/technicians/:id` | Elimina un técnico sin órdenes |
+| Método   | Ruta               | Descripción                                                    |
+| -------- | ------------------ | -------------------------------------------------------------- |
+| `GET`    | `/technicians`     | Listado paginado, con búsqueda, filtro por estado y ordenación |
+| `GET`    | `/technicians/:id` | Detalle del técnico                                            |
+| `POST`   | `/technicians`     | Crea un técnico                                                |
+| `PUT`    | `/technicians/:id` | Actualiza un técnico, también para activarlo o desactivarlo    |
+| `DELETE` | `/technicians/:id` | Elimina un técnico sin órdenes                                 |
 
 </details>
 
 <details open>
 <summary><strong>Órdenes de trabajo y partes</strong></summary>
 
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| `GET` | `/work-orders` | Listado paginado, con filtros y ordenación |
-| `GET` | `/work-orders/:id` | Detalle de la orden |
-| `POST` | `/work-orders` | Crea una orden (estado inicial: pendiente) |
-| `PUT` | `/work-orders/:id` | Actualiza una orden que no esté completada |
-| `PATCH` | `/work-orders/:id/start` | Pasa una orden de pendiente a en curso |
-| `DELETE` | `/work-orders/:id` | Elimina una orden pendiente |
-| `GET` | `/work-orders/:id/template` | Plantilla de checklist que corresponde a la orden |
-| `POST` | `/work-orders/:id/report` | Registra el parte y completa la orden |
-| `GET` | `/work-orders/:id/report` | Parte de una orden completada |
+| Método   | Ruta                        | Descripción                                       |
+| -------- | --------------------------- | ------------------------------------------------- |
+| `GET`    | `/work-orders`              | Listado paginado, con filtros y ordenación        |
+| `GET`    | `/work-orders/:id`          | Detalle de la orden                               |
+| `POST`   | `/work-orders`              | Crea una orden (estado inicial: pendiente)        |
+| `PUT`    | `/work-orders/:id`          | Actualiza una orden que no esté completada        |
+| `PATCH`  | `/work-orders/:id/start`    | Pasa una orden de pendiente a en curso            |
+| `DELETE` | `/work-orders/:id`          | Elimina una orden pendiente                       |
+| `GET`    | `/work-orders/:id/template` | Plantilla de checklist que corresponde a la orden |
+| `POST`   | `/work-orders/:id/report`   | Registra el parte y completa la orden             |
+| `GET`    | `/work-orders/:id/report`   | Parte de una orden completada                     |
 
 </details>
 
 ### Paginación, búsqueda, filtros y ordenación
 
-Los listados aceptan estos parámetros en la *query string*:
+Los listados aceptan estos parámetros en la _query string_:
 
-| Parámetro | Disponible en | Valores |
-| --- | --- | --- |
-| `page` | Todos los listados | Número de página. Por defecto, `1` |
-| `limit` | Todos los listados | Resultados por página. Por defecto `10`, máximo `50` |
-| `search` | Edificios, ascensores, técnicos | Edificios: nombre o dirección · Ascensores: código · Técnicos: nombre o email. No distingue mayúsculas |
-| `type` | Ascensores, órdenes | `electric` / `hydraulic` · `preventive` / `breakdown` |
-| `buildingId` | Ascensores | Solo los ascensores de ese edificio |
-| `active` | Técnicos | `true` / `false` |
-| `status` | Órdenes | `pending` / `in_progress` / `completed` |
-| `technicianId`, `elevatorId` | Órdenes | Solo las órdenes de ese técnico o ascensor |
-| `overdue` | Órdenes | `true`: solo las vencidas, es decir, abiertas y con la fecha programada ya pasada |
-| `sort` | Todos los listados | Edificios: `name`, `postalCode`, `createdAt` · Ascensores: `code`, `type`, `createdAt` · Técnicos: `name`, `email`, `createdAt` · Órdenes: `scheduledDate`, `createdAt`, `status` |
-| `order` | Todos los listados | `asc` (por defecto) / `desc` |
+| Parámetro                    | Disponible en                   | Valores                                                                                                                                                                           |
+| ---------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `page`                       | Todos los listados              | Número de página. Por defecto, `1`                                                                                                                                                |
+| `limit`                      | Todos los listados              | Resultados por página. Por defecto `10`, máximo `50`                                                                                                                              |
+| `search`                     | Edificios, ascensores, técnicos | Edificios: nombre o dirección · Ascensores: código · Técnicos: nombre o email. No distingue mayúsculas                                                                            |
+| `type`                       | Ascensores, órdenes             | `electric` / `hydraulic` · `preventive` / `breakdown`                                                                                                                             |
+| `buildingId`                 | Ascensores                      | Solo los ascensores de ese edificio                                                                                                                                               |
+| `active`                     | Técnicos                        | `true` / `false`                                                                                                                                                                  |
+| `status`                     | Órdenes                         | `pending` / `in_progress` / `completed`                                                                                                                                           |
+| `technicianId`, `elevatorId` | Órdenes                         | Solo las órdenes de ese técnico o ascensor                                                                                                                                        |
+| `overdue`                    | Órdenes                         | `true`: solo las vencidas, es decir, abiertas y con la fecha programada ya pasada                                                                                                 |
+| `sort`                       | Todos los listados              | Edificios: `name`, `postalCode`, `createdAt` · Ascensores: `code`, `type`, `createdAt` · Técnicos: `name`, `email`, `createdAt` · Órdenes: `scheduledDate`, `createdAt`, `status` |
+| `order`                      | Todos los listados              | `asc` (por defecto) / `desc`                                                                                                                                                      |
 
 Ejemplo: órdenes de avería vencidas, de la más reciente a la más antigua.
 
@@ -1019,23 +1040,23 @@ Todos los listados responden con el mismo formato:
 
 ```json
 {
-  "data": [ "… resultados de la página …" ],
+  "data": ["… resultados de la página …"],
   "pagination": { "page": 1, "limit": 10, "total": 23, "totalPages": 3 }
 }
 ```
 
 ### Códigos de estado y errores
 
-| Código | Cuándo |
-| --- | --- |
-| `200 OK` / `201 Created` | Lectura o actualización correcta / recurso creado |
-| `204 No Content` | Borrado correcto |
-| `400 Bad Request` | Datos o parámetros no válidos |
-| `401 Unauthorized` | Falta el token, no es válido o ha caducado |
-| `403 Forbidden` | El usuario no tiene permiso |
-| `404 Not Found` | El recurso o la ruta no existen |
-| `409 Conflict` | La operación incumple una [regla de negocio](#reglas-de-negocio) o duplica un valor único |
-| `500 Internal Server Error` | Error inesperado. No se exponen detalles internos |
+| Código                      | Cuándo                                                                                    |
+| --------------------------- | ----------------------------------------------------------------------------------------- |
+| `200 OK` / `201 Created`    | Lectura o actualización correcta / recurso creado                                         |
+| `204 No Content`            | Borrado correcto                                                                          |
+| `400 Bad Request`           | Datos o parámetros no válidos                                                             |
+| `401 Unauthorized`          | Falta el token, no es válido o ha caducado                                                |
+| `403 Forbidden`             | El usuario no tiene permiso                                                               |
+| `404 Not Found`             | El recurso o la ruta no existen                                                           |
+| `409 Conflict`              | La operación incumple una [regla de negocio](#reglas-de-negocio) o duplica un valor único |
+| `500 Internal Server Error` | Error inesperado. No se exponen detalles internos                                         |
 
 Todos los errores tienen el mismo formato. Cuando el fallo es de validación, se añade el detalle por campo:
 
@@ -1069,10 +1090,10 @@ Argos usa **JSON Web Tokens (JWT)**. La API no guarda sesiones: cada petición l
 
 ### Roles
 
-| Rol | Inicia sesión | Qué puede hacer |
-| --- | :---: | --- |
-| `admin` | Sí | Todo: gestionar edificios, ascensores, técnicos y órdenes, y registrar partes |
-| `technician` | No | Nada por ahora: es personal asignable a las órdenes, sin contraseña ni acceso propio |
+| Rol          | Inicia sesión | Qué puede hacer                                                                      |
+| ------------ | :-----------: | ------------------------------------------------------------------------------------ |
+| `admin`      |      Sí       | Todo: gestionar edificios, ascensores, técnicos y órdenes, y registrar partes        |
+| `technician` |      No       | Nada por ahora: es personal asignable a las órdenes, sin contraseña ni acceso propio |
 
 Los dos roles comparten la tabla `users`. Así, cuando los técnicos tengan acceso desde el móvil (una de las [ampliaciones previstas](#estado-del-proyecto-y-próximos-pasos)), bastará con darles contraseña y abrir los endpoints que les correspondan, sin tocar el modelo de datos.
 
@@ -1127,16 +1148,16 @@ sequenceDiagram
 
 ### Medidas de seguridad
 
-| Medida | Detalle |
-| --- | --- |
-| Contraseñas con hash | bcrypt con 10 rondas de *salt*. Nunca se guarda la contraseña en claro |
-| El hash nunca sale de la API | El modelo `User` lo excluye por defecto de todas las consultas, y solo el login lo pide de forma explícita |
-| Mensaje de error genérico | El login responde siempre "Credenciales incorrectas", sin revelar si el email existe, si el usuario está desactivado o si no es administrador |
-| Algoritmo fijado | El token se verifica solo con `HS256`, y se rechaza cualquier otro algoritmo |
-| Revocación inmediata | Como cada petición vuelve a consultar el usuario, desactivarlo le corta el acceso al instante, aunque su token no haya caducado |
-| Secreto obligatorio | La API no firma ni verifica tokens si falta `JWT_SECRET` |
-| CORS restringido | Solo se aceptan peticiones desde el origen del cliente (`CLIENT_URL`) |
-| Contraseña del administrador inicial | El seed exige al menos 12 caracteres |
+| Medida                               | Detalle                                                                                                                                       |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contraseñas con hash                 | bcrypt con 10 rondas de _salt_. Nunca se guarda la contraseña en claro                                                                        |
+| El hash nunca sale de la API         | El modelo `User` lo excluye por defecto de todas las consultas, y solo el login lo pide de forma explícita                                    |
+| Mensaje de error genérico            | El login responde siempre "Credenciales incorrectas", sin revelar si el email existe, si el usuario está desactivado o si no es administrador |
+| Algoritmo fijado                     | El token se verifica solo con `HS256`, y se rechaza cualquier otro algoritmo                                                                  |
+| Revocación inmediata                 | Como cada petición vuelve a consultar el usuario, desactivarlo le corta el acceso al instante, aunque su token no haya caducado               |
+| Secreto obligatorio                  | La API no firma ni verifica tokens si falta `JWT_SECRET`                                                                                      |
+| CORS restringido                     | Solo se aceptan peticiones desde el origen del cliente (`CLIENT_URL`)                                                                         |
+| Contraseña del administrador inicial | El seed exige al menos 12 caracteres                                                                                                          |
 
 > [!NOTE]
 > **Limitación conocida:** guardar el token en `localStorage` es sencillo y funciona bien con una API en otro dominio, pero lo deja accesible a JavaScript si la página sufriera un ataque XSS. La alternativa más robusta sería una cookie `httpOnly`, que está en las [mejoras pendientes](#estado-del-proyecto-y-próximos-pasos).
@@ -1158,23 +1179,23 @@ flowchart LR
     M -.->|"400 con detalle por campo"| U
 ```
 
-| Capa | Qué hace | Por qué |
-| --- | --- | --- |
-| **1. Formulario** | Comprueba los campos antes de enviar y muestra el error junto a cada uno | Respuesta inmediata, sin esperar a la red |
+| Capa               | Qué hace                                                                                                       | Por qué                                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **1. Formulario**  | Comprueba los campos antes de enviar y muestra el error junto a cada uno                                       | Respuesta inmediata, sin esperar a la red                                                          |
 | **2. Controlador** | Se queda solo con los campos permitidos, quita espacios, valida identificadores y aplica las reglas de negocio | La API no puede fiarse del cliente: cualquiera puede llamarla directamente, por ejemplo con `curl` |
-| **3. Modelo** | Valida formatos, tipos, valores permitidos y coherencia antes de escribir | Es la última barrera, y protege los datos venga la petición de donde venga, incluido el seed |
+| **3. Modelo**      | Valida formatos, tipos, valores permitidos y coherencia antes de escribir                                      | Es la última barrera, y protege los datos venga la petición de donde venga, incluido el seed       |
 
 ### Expresiones regulares
 
 Las mismas regex están en el frontend (`client/src/utils/validators.js`) y en el backend (modelos y controladores), así que el usuario ve en el formulario el mismo criterio que luego aplica la API.
 
-| Dato | Regex | Qué acepta | Dónde se aplica |
-| --- | --- | --- | --- |
-| Email | `^[^\s@]+@[^\s@]+\.[^\s@]+$` | Texto sin espacios con una `@` y un dominio con punto | Login y formulario de técnico. El controlador de login la repite, y el modelo `User` añade además `isEmail` |
-| Código postal | `^(0[1-9]\|[1-4]\d\|5[0-2])\d{3}$` | 5 dígitos con un prefijo de provincia española real, del `01` al `52`. Rechaza, por ejemplo, `00000` o `53000` | Formulario y modelo de edificio |
-| Teléfono | `^[6-9]\d{8}$` | 9 dígitos que empiezan por 6 o 7 (móvil) o por 8 o 9 (fijo) | Formulario y modelo de edificio |
-| Código de ascensor | `^ASC-\d{4}$` | `ASC-` seguido de 4 dígitos, por ejemplo `ASC-0042`. Se guarda siempre en mayúsculas | Formulario y modelo de ascensor |
-| Clave de campo de plantilla | `^[a-z][a-zA-Z0-9]*$` | Identificador en *camelCase* que empieza por minúscula, por ejemplo `motorTemperature` | Esquema `ChecklistTemplate` de Mongoose |
+| Dato                        | Regex                              | Qué acepta                                                                                                     | Dónde se aplica                                                                                             |
+| --------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Email                       | `^[^\s@]+@[^\s@]+\.[^\s@]+$`       | Texto sin espacios con una `@` y un dominio con punto                                                          | Login y formulario de técnico. El controlador de login la repite, y el modelo `User` añade además `isEmail` |
+| Código postal               | `^(0[1-9]\|[1-4]\d\|5[0-2])\d{3}$` | 5 dígitos con un prefijo de provincia española real, del `01` al `52`. Rechaza, por ejemplo, `00000` o `53000` | Formulario y modelo de edificio                                                                             |
+| Teléfono                    | `^[6-9]\d{8}$`                     | 9 dígitos que empiezan por 6 o 7 (móvil) o por 8 o 9 (fijo)                                                    | Formulario y modelo de edificio                                                                             |
+| Código de ascensor          | `^ASC-\d{4}$`                      | `ASC-` seguido de 4 dígitos, por ejemplo `ASC-0042`. Se guarda siempre en mayúsculas                           | Formulario y modelo de ascensor                                                                             |
+| Clave de campo de plantilla | `^[a-z][a-zA-Z0-9]*$`              | Identificador en _camelCase_ que empieza por minúscula, por ejemplo `motorTemperature`                         | Esquema `ChecklistTemplate` de Mongoose                                                                     |
 
 ### Otras validaciones
 
@@ -1197,7 +1218,7 @@ Las mismas regex están en el frontend (`client/src/utils/validators.js`) y en e
 <br />
 
 - **Lista blanca de campos** (`pickFields`): de cada petición solo se toman los campos previstos, así que no se puede, por ejemplo, cambiar el `role` de un técnico o el `status` de una orden mandándolo en el cuerpo.
-- **Identificadores** (`parseId`): cualquier id de la URL, del cuerpo o de la *query string* tiene que ser un entero positivo. Si no lo es, se responde 400 antes de llegar a la base de datos.
+- **Identificadores** (`parseId`): cualquier id de la URL, del cuerpo o de la _query string_ tiene que ser un entero positivo. Si no lo es, se responde 400 antes de llegar a la base de datos.
 - **Referencias existentes:** al crear un ascensor se comprueba que el edificio existe, y al crear una orden, que existen el ascensor y el técnico, y que el técnico está activo.
 - **Respuestas del parte** (`validateAnswers`): cada respuesta se valida contra su campo de la plantilla. Se comprueba el tipo (booleano, número finito, texto de hasta 1000 caracteres u opción de la lista), que estén todos los obligatorios y que no se responda a campos que la plantilla no tiene.
 - **Parámetros de los listados:** la paginación se limita a un máximo de 50, y la ordenación solo acepta los campos previstos. Un valor desconocido no da error: se usa el valor por defecto.
@@ -1218,10 +1239,10 @@ Las mismas regex están en el frontend (`client/src/utils/validators.js`) y en e
 
 ## Testing
 
-| Proyecto | Herramientas | Archivos | Tests | Resultado |
-| --- | --- | :---: | :---: | :---: |
-| Backend | Jest | 5 | 27 | ✅ Todos pasan |
-| Frontend | Vitest + Testing Library + jsdom | 1 | 4 | ✅ Todos pasan |
+| Proyecto | Herramientas                     | Archivos | Tests |   Resultado    |
+| -------- | -------------------------------- | :------: | :---: | :------------: |
+| Backend  | Jest                             |    5     |  27   | ✅ Todos pasan |
+| Frontend | Vitest + Testing Library + jsdom |    1     |   4   | ✅ Todos pasan |
 
 ```bash
 cd server && npm test   # Jest
@@ -1234,24 +1255,24 @@ Los nombres de los tests están en español y describen el comportamiento espera
 
 Se prueban las **funciones puras de `utils/`**. Son las piezas en las que se apoyan todos los controladores: si fallan, falla toda la API.
 
-| Archivo | Qué comprueba |
-| --- | --- |
-| `validateAnswers.test.js` | Las respuestas del parte se validan contra la plantilla: acepta las válidas y quita espacios, exige las obligatorias, permite omitir las opcionales, y rechaza campos que no existen y tipos incorrectos |
-| `pagination.test.js` | Valores por defecto (página 1, 10 resultados), cálculo del *offset*, límite máximo de 50, valores no válidos y cálculo del total de páginas, incluido el caso sin resultados |
-| `parseId.test.js` | Convierte un id válido en número, y rechaza con un error 400 y un mensaje claro los valores que no son enteros positivos |
-| `pickFields.test.js` | Copia solo los campos permitidos (por ejemplo, ignora un `role: "admin"` colado en la petición), quita espacios de los textos y conserva los valores que no son texto, incluido `null` |
-| `dates.test.js` | La fecha de "hoy" usa la **hora de España** y no la UTC, y una orden solo está vencida si su fecha ya pasó y no está completada. Usa relojes simulados (`jest.useFakeTimers`) para fijar el momento exacto |
+| Archivo                   | Qué comprueba                                                                                                                                                                                              |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `validateAnswers.test.js` | Las respuestas del parte se validan contra la plantilla: acepta las válidas y quita espacios, exige las obligatorias, permite omitir las opcionales, y rechaza campos que no existen y tipos incorrectos   |
+| `pagination.test.js`      | Valores por defecto (página 1, 10 resultados), cálculo del _offset_, límite máximo de 50, valores no válidos y cálculo del total de páginas, incluido el caso sin resultados                               |
+| `parseId.test.js`         | Convierte un id válido en número, y rechaza con un error 400 y un mensaje claro los valores que no son enteros positivos                                                                                   |
+| `pickFields.test.js`      | Copia solo los campos permitidos (por ejemplo, ignora un `role: "admin"` colado en la petición), quita espacios de los textos y conserva los valores que no son texto, incluido `null`                     |
+| `dates.test.js`           | La fecha de "hoy" usa la **hora de España** y no la UTC, y una orden solo está vencida si su fecha ya pasó y no está completada. Usa relojes simulados (`jest.useFakeTimers`) para fijar el momento exacto |
 
 ### Frontend: test de componente con Vitest y Testing Library
 
 `LoginForm.test.jsx` prueba el formulario de login **como lo usaría una persona**: busca los campos por su etiqueta, escribe con `user-event` y comprueba lo que aparece en pantalla, sin depender de cómo está implementado por dentro.
 
-| Test | Qué comprueba |
-| --- | --- |
-| Email no válido | Muestra el error y **no** envía el formulario |
-| Falta la contraseña | Muestra el error y **no** envía el formulario |
-| Envío correcto | Envía el email sin espacios en los extremos y la contraseña |
-| Error de la API | Muestra el mensaje que devuelve la API y vuelve a activar el botón |
+| Test                | Qué comprueba                                                      |
+| ------------------- | ------------------------------------------------------------------ |
+| Email no válido     | Muestra el error y **no** envía el formulario                      |
+| Falta la contraseña | Muestra el error y **no** envía el formulario                      |
+| Envío correcto      | Envía el email sin espacios en los extremos y la contraseña        |
+| Error de la API     | Muestra el mensaje que devuelve la API y vuelve a activar el botón |
 
 ### Qué no está cubierto, y por qué
 
@@ -1267,16 +1288,16 @@ Mientras tanto, cada funcionalidad se ha **probado a mano en producción**, tamb
 
 ## Accesibilidad y responsive
 
-| Comprobación | Resultado |
-| --- | --- |
-| Lighthouse, categoría *Accessibility* | **100 en todas las páginas** |
-| Uso completo solo con teclado | ✅ Superado |
+| Comprobación                                                | Resultado                                                |
+| ----------------------------------------------------------- | -------------------------------------------------------- |
+| Lighthouse, categoría _Accessibility_                       | **100 en todas las páginas**                             |
+| Uso completo solo con teclado                               | ✅ Superado                                              |
 | Pantalla de 360 px de ancho, el móvil más estrecho habitual | ✅ Sin desbordamientos ni scroll horizontal de la página |
-| Prueba en un móvil real, en producción | ✅ Superada |
+| Prueba en un móvil real, en producción                      | ✅ Superada                                              |
 
 ### Mobile-first
 
-Los estilos se escriben primero para el móvil, y con los *breakpoints* de Tailwind (`sm:`, `md:`, `lg:`) se amplían para pantallas mayores. Es el mismo principio que las *media queries* `min-width`.
+Los estilos se escriben primero para el móvil, y con los _breakpoints_ de Tailwind (`sm:`, `md:`, `lg:`) se amplían para pantallas mayores. Es el mismo principio que las _media queries_ `min-width`.
 
 - **Menú:** en el móvil se recoge en un botón de hamburguesa. A partir de `md` se muestra en línea en la cabecera.
 - **Panel de control:** los indicadores se muestran en 2 columnas en el móvil y en 4 en pantallas grandes, siempre con la misma altura.
@@ -1296,18 +1317,18 @@ Puedes ver el resultado en las [capturas de móvil](#en-el-móvil) de la guía d
 
 ### Accesibilidad
 
-| Técnica | Dónde |
-| --- | --- |
-| Enlace **"Saltar al contenido"** | Primer elemento de la página. Es invisible hasta que recibe el foco con el tabulador, y lleva directamente al `<main>` |
-| Foco siempre visible | Contorno común con `:focus-visible`, solo cuando se navega con teclado |
-| Título de pestaña por página | Cada pantalla tiene su `<title>` ("Edificios · Argos", "Orden #17 · Argos"…), con la etiqueta nativa de React 19 |
-| Etiquetas en todos los campos | `<label>` asociado a cada campo, y el error enlazado con `aria-describedby` y marcado con `aria-invalid` |
-| Mensajes anunciados | Los errores usan `role="alert"` y los estados de carga `role="status"`, así que los lectores de pantalla los leen sin que el usuario tenga que buscarlos |
-| Menú móvil accesible | El botón indica si el menú está abierto (`aria-expanded`) y qué controla (`aria-controls`). Los iconos son decorativos (`aria-hidden`) |
-| Diálogo de confirmación nativo | `<dialog>` con `showModal()`: atrapa el foco, se cierra con `Esc` y devuelve el foco al cerrarse, sin librerías |
-| Texto solo para lectores de pantalla | Clase `sr-only` donde un enlace necesita contexto, por ejemplo "ASC-0003 *(ver historial)*" |
-| Contraste | La paleta de grises oscuros de Tailwind (`slate`) cumple el contraste mínimo de WCAG AA, como confirma Lighthouse |
-| Idioma | `<html lang="es">`, para que los lectores de pantalla usen la pronunciación correcta |
+| Técnica                              | Dónde                                                                                                                                                    |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Enlace **"Saltar al contenido"**     | Primer elemento de la página. Es invisible hasta que recibe el foco con el tabulador, y lleva directamente al `<main>`                                   |
+| Foco siempre visible                 | Contorno común con `:focus-visible`, solo cuando se navega con teclado                                                                                   |
+| Título de pestaña por página         | Cada pantalla tiene su `<title>` ("Edificios · Argos", "Orden #17 · Argos"…), con la etiqueta nativa de React 19                                         |
+| Etiquetas en todos los campos        | `<label>` asociado a cada campo, y el error enlazado con `aria-describedby` y marcado con `aria-invalid`                                                 |
+| Mensajes anunciados                  | Los errores usan `role="alert"` y los estados de carga `role="status"`, así que los lectores de pantalla los leen sin que el usuario tenga que buscarlos |
+| Menú móvil accesible                 | El botón indica si el menú está abierto (`aria-expanded`) y qué controla (`aria-controls`). Los iconos son decorativos (`aria-hidden`)                   |
+| Diálogo de confirmación nativo       | `<dialog>` con `showModal()`: atrapa el foco, se cierra con `Esc` y devuelve el foco al cerrarse, sin librerías                                          |
+| Texto solo para lectores de pantalla | Clase `sr-only` donde un enlace necesita contexto, por ejemplo "ASC-0003 _(ver historial)_"                                                              |
+| Contraste                            | La paleta de grises oscuros de Tailwind (`slate`) cumple el contraste mínimo de WCAG AA, como confirma Lighthouse                                        |
+| Idioma                               | `<html lang="es">`, para que los lectores de pantalla usen la pronunciación correcta                                                                     |
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
@@ -1315,14 +1336,14 @@ Puedes ver el resultado en las [capturas de móvil](#en-el-móvil) de la guía d
 
 ### Entornos
 
-| | Desarrollo | Producción |
-| --- | --- | --- |
-| **Dónde** | El ordenador de quien desarrolla | Render |
-| **Cliente** | Servidor de Vite (`npm run dev`) en `localhost:5173`, con recarga en caliente | *Static Site* con la build de Vite |
-| **API** | `nodemon` en `localhost:3000`, que se reinicia al guardar | *Web Service* con `npm start` |
-| **Variables** | Archivos `.env` locales, que no se suben al repositorio | Panel de cada servicio en Render |
-| **Bases de datos** | Proyecto de Supabase y clúster de Atlas | Proyecto de Supabase y clúster de Atlas |
-| **Rama** | Ramas `feature/*` | `develop` |
+|                    | Desarrollo                                                                    | Producción                              |
+| ------------------ | ----------------------------------------------------------------------------- | --------------------------------------- |
+| **Dónde**          | El ordenador de quien desarrolla                                              | Render                                  |
+| **Cliente**        | Servidor de Vite (`npm run dev`) en `localhost:5173`, con recarga en caliente | _Static Site_ con la build de Vite      |
+| **API**            | `nodemon` en `localhost:3000`, que se reinicia al guardar                     | _Web Service_ con `npm start`           |
+| **Variables**      | Archivos `.env` locales, que no se suben al repositorio                       | Panel de cada servicio en Render        |
+| **Bases de datos** | Proyecto de Supabase y clúster de Atlas                                       | Proyecto de Supabase y clúster de Atlas |
+| **Rama**           | Ramas `feature/*`                                                             | `develop`                               |
 
 El código es el mismo en los dos entornos. Lo que cambia es la **configuración**, que se lee siempre de variables de entorno: URLs, cadenas de conexión y secretos. Nada de eso está escrito en el código.
 
@@ -1345,39 +1366,115 @@ flowchart LR
 
 ### Configuración en Render
 
-| | Cliente | API |
-| --- | --- | --- |
-| **Tipo de servicio** | Static Site | Web Service (Node) |
-| **Directorio raíz** | `client` | `server` |
-| **Build Command** | `npm install && npm run build` | `npm ci` |
-| **Publish / Start** | Publica `dist/` | `npm start` |
-| **Variables de entorno** | `VITE_API_URL` | `CLIENT_URL`, `DATABASE_URL`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN` |
-| **Extra** | Regla de reescritura `/*` → `/index.html` | — |
+|                          | Cliente                                   | API                                                                       |
+| ------------------------ | ----------------------------------------- | ------------------------------------------------------------------------- |
+| **Tipo de servicio**     | Static Site                               | Web Service (Node)                                                        |
+| **Directorio raíz**      | `client`                                  | `server`                                                                  |
+| **Build Command**        | `npm install && npm run build`            | `npm ci`                                                                  |
+| **Publish / Start**      | Publica `dist/`                           | `npm start`                                                               |
+| **Variables de entorno** | `VITE_API_URL`                            | `CLIENT_URL`, `DATABASE_URL`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN` |
+| **Extra**                | Regla de reescritura `/*` → `/index.html` | —                                                                         |
 
 La API se instala con `npm ci` en lugar de `npm install`: instala exactamente las versiones de `package-lock.json`, sin actualizar ninguna, así que en producción corre lo mismo que se probó en local.
 
 > [!IMPORTANT]
 > **Dos detalles que hacen que funcione:**
+>
 > - **La regla de reescritura del cliente.** React Router gestiona las rutas en el navegador, pero si alguien recarga `/orders/17`, el servidor estático busca un archivo que no existe. La regla le sirve siempre `index.html` y React Router hace el resto.
 > - **Cada servicio apunta al otro.** `VITE_API_URL` del cliente lleva la URL de la API, y `CLIENT_URL` de la API lleva la del cliente, que es el único origen que CORS acepta. Además, `VITE_API_URL` se incrusta en el código al compilar, así que si cambia hay que volver a desplegar el cliente.
 
 ### Bases de datos en la nube
 
-| Servicio | Base de datos | Notas |
-| --- | --- | --- |
-| [Supabase](https://supabase.com) | PostgreSQL | Conexión por SSL mediante `DATABASE_URL` |
-| [MongoDB Atlas](https://www.mongodb.com/atlas) | MongoDB | Conexión mediante `MONGO_URI`. El acceso por red está **restringido por IP**: solo se admiten los rangos de IPs de salida de Render (que aparecen en el panel del servicio, en *Connect → Outbound*) y los equipos de desarrollo, en lugar de abrirlo a cualquier IP con `0.0.0.0/0` |
+| Servicio                                       | Base de datos | Notas                                                                                                                                                                                                                                                                                |
+| ---------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Supabase](https://supabase.com)               | PostgreSQL    | Conexión por SSL mediante `DATABASE_URL`                                                                                                                                                                                                                                             |
+| [MongoDB Atlas](https://www.mongodb.com/atlas) | MongoDB       | Conexión mediante `MONGO_URI`. El acceso por red está **restringido por IP**: solo se admiten los rangos de IPs de salida de Render (que aparecen en el panel del servicio, en _Connect → Outbound_) y los equipos de desarrollo, en lugar de abrirlo a cualquier IP con `0.0.0.0/0` |
 
 El esquema y los datos de ejemplo se cargan con el [seed](#4-crear-las-tablas-y-cargar-los-datos-de-ejemplo), ejecutado con las variables de producción.
 
 > [!NOTE]
-> **Plan gratuito.** El *Web Service* de Render se suspende tras unos 15 minutos sin peticiones, y la primera petición después tarda unos segundos en despertarlo. Se valoró un "ping" periódico para mantenerlo despierto, pero se descartó para no agotar las horas gratuitas mensuales de Render. En las pruebas, el arranque en frío es corto.
+> **Plan gratuito.** El _Web Service_ de Render se suspende tras unos 15 minutos sin peticiones, y la primera petición después tarda unos segundos en despertarlo. Se valoró un "ping" periódico para mantenerlo despierto, pero se descartó para no agotar las horas gratuitas mensuales de Render. En las pruebas, el arranque en frío es corto.
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
 ## Metodología de trabajo
 
-<!-- TODO -->
+El proyecto se ha desarrollado en **dos sprints** entre el 30 de noviembre y el 8 de diciembre de 2026, con Scrum en Trello y Git con ramas por funcionalidad.
+
+| Dato                                      | Valor |
+| ----------------------------------------- | :---: |
+| Commits                                   |  146  |
+| Ramas de trabajo, fusionadas en `develop` |  20   |
+| Sprints                                   |   2   |
+
+### Git: modelo de ramas
+
+```mermaid
+gitGraph
+    commit id: "first commit"
+    branch develop
+    checkout develop
+    commit id: "setup"
+    branch feature/auth
+    checkout feature/auth
+    commit id: "JWT login"
+    commit id: "requireAdmin"
+    checkout develop
+    merge feature/auth
+    branch feature/buildings
+    checkout feature/buildings
+    commit id: "CRUD edificios"
+    checkout develop
+    merge feature/buildings
+    commit id: "…"
+    checkout main
+    merge develop id: "entrega"
+```
+
+| Rama                | Uso                                                                                                         |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `main`              | Versión entregada. Solo recibe `develop` al final                                                           |
+| `develop`           | Rama de integración, que es la que despliega Render                                                         |
+| `feature/*`         | Una por funcionalidad: `feature/auth`, `feature/work-orders`, `feature/orders-frontend`, `feature/swagger`… |
+| `chore/*`, `docs/*` | Tareas de mantenimiento y documentación: `chore/favicon`, `docs/readme`                                     |
+
+- Cada rama sale de `develop` y vuelve a ella con **`merge --no-ff`**, así que en el historial queda un commit de merge por funcionalidad y se ve qué commits forman parte de cada una.
+- Commits pequeños y con un solo propósito, siguiendo **[Conventional Commits](https://www.conventionalcommits.org/es/)**:
+
+| Prefijo     | Uso                                            | Commits |
+| ----------- | ---------------------------------------------- | :-----: |
+| `feat:`     | Nueva funcionalidad                            |   87    |
+| `docs:`     | Documentación: README, Swagger                 |   18    |
+| `test:`     | Tests                                          |    6    |
+| `chore:`    | Configuración, dependencias, mantenimiento     |    6    |
+| `refactor:` | Mejoras internas sin cambiar el comportamiento |    5    |
+| `fix:`      | Corrección de errores                          |    2    |
+| `style:`    | Formato de código                              |    1    |
+
+### Trello: Scrum
+
+Tablero público: **[Argos - TF](https://trello.com/b/7vaTnlhT/argos-tf)**
+
+![Tablero de Trello del proyecto](docs/screenshots/trello.png)
+
+| Columna         | Significado                                                         |
+| --------------- | ------------------------------------------------------------------- |
+| Product Backlog | Todas las tareas pendientes de planificar, incluidas las opcionales |
+| Sprint actual   | Lo comprometido para el sprint en curso                             |
+| En proceso      | Lo que se está desarrollando                                        |
+| En revisión     | Terminado y en revisión o pruebas                                   |
+| Hecho           | Probado, fusionado en `develop` y comprobado en producción          |
+
+**Sprints:**
+
+| Sprint       | Objetivo                                                                                                                                                                                |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sprint 1** | Fase 1 (idea, MVP y feedback), configuración del proyecto, conexión de las dos bases de datos, modelos, seed, API REST completa, primer despliegue y arranque del frontend con el login |
+| **Sprint 2** | Pantallas del frontend (órdenes, partes, historial, panel), accesibilidad, tests, Swagger, prueba completa en producción y documentación                                                |
+
+**Historias de usuario:** las funcionalidades se escriben desde el punto de vista de quien las usa, por ejemplo _"Como administrador, quiero crear, asignar y filtrar órdenes"_ o _"Como administrador, quiero registrar el parte de una orden"_.
+
+**Etiquetas:** cada tarjeta lleva la etiqueta de su sprint y la de su área (`Backend`, `Frontend`, `Base de datos`, `Testing`, `Despliegue`, `Documentación`). Las mejoras que no entran en el alcance llevan la etiqueta `Opcional` y se quedan en el backlog como [próximos pasos](#estado-del-proyecto-y-próximos-pasos).
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
