@@ -6,7 +6,9 @@
 
 **Gestión del mantenimiento de ascensores: edificios, equipos, técnicos, órdenes de trabajo y partes de revisión en una sola aplicación.**
 
-<!-- TODO: enlaces rápidos (Demo · API · Swagger) y badges -->
+<!-- TODO: badges -->
+
+[**Ver demo**](https://argos-app-4lg8.onrender.com) · [**API**](https://argos-api-izpa.onrender.com/api/health) · [**Documentación Swagger**](https://argos-api-izpa.onrender.com/api/docs)
 
 </div>
 
@@ -68,7 +70,28 @@ Argos combina **PostgreSQL** y **MongoDB**, y cada una se usa para lo que mejor 
 
 ## Demo en vivo
 
-<!-- TODO -->
+La aplicación está desplegada en Render y se puede probar sin instalar nada:
+
+| Servicio | URL |
+| --- | --- |
+| Aplicación web (React) | https://argos-app-4lg8.onrender.com |
+| API REST (Express) | https://argos-api-izpa.onrender.com/api |
+| Documentación de la API (Swagger) | https://argos-api-izpa.onrender.com/api/docs |
+| Estado de la API | https://argos-api-izpa.onrender.com/api/health |
+
+### Credenciales de prueba
+
+| Rol | Email | Contraseña |
+| --- | --- | --- |
+| Administrador | `admin@argos.com` | `BORzYjVZ24GuB-Mwexx_N2Ei` |
+
+La base de datos de la demo es de pruebas y se rellena con datos de ejemplo mediante el [seed](#puesta-en-marcha-en-local): edificios, ascensores, técnicos, órdenes en distintos estados y partes ya registrados. Puedes crear, editar y borrar con libertad.
+
+> [!NOTE]
+> El backend está en el plan gratuito de Render, que **suspende el servicio tras un rato sin uso**. La primera petición puede tardar unos segundos mientras arranca. Si el login tarda la primera vez, espera un momento y vuelve a intentarlo.
+
+> [!TIP]
+> Para probar en Swagger los endpoints protegidos, haz primero `POST /api/auth/login` con las credenciales de arriba, copia el `token` de la respuesta y pégalo en el botón **Authorize**.
 
 ## Funcionalidades
 
