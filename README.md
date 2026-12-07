@@ -71,7 +71,7 @@
 15. [Accesibilidad y responsive](#accesibilidad-y-responsive)
 16. [Entornos y despliegue](#entornos-y-despliegue)
 17. [Metodología de trabajo](#metodología-de-trabajo)
-18. [Requisitos del curso](#requisitos-del-curso)
+18. [Requisitos del proyecto](#requisitos-del-proyecto)
 19. [Estado del proyecto y próximos pasos](#estado-del-proyecto-y-próximos-pasos)
 20. [Autor](#autor)
 
@@ -1543,7 +1543,69 @@ Correspondencia entre los requisitos del [enunciado](REQUISITOS.md) y lo que se 
 
 ## Estado del proyecto y próximos pasos
 
-<!-- TODO -->
+### Estado actual
+
+**El MVP está completo, desplegado y probado en producción.** Todo el alcance funcional previsto está terminado:
+
+| Área | Estado |
+| --- | :---: |
+| Autenticación y rutas protegidas | ✅ |
+| Edificios y ascensores | ✅ |
+| Técnicos | ✅ |
+| Órdenes de trabajo y su ciclo de vida | ✅ |
+| Partes de revisión con checklists por tipo | ✅ |
+| Historial del ascensor | ✅ |
+| Panel de control | ✅ |
+| Accesibilidad y responsive | ✅ |
+| Tests, Swagger y documentación | ✅ |
+| Despliegue | ✅ |
+
+**Avance del tablero:** 34 de las 37 tareas del alcance están en "Hecho" (**92 %**). Las 3 que faltan son de la propia entrega:
+
+- [ ] Terminar este README
+- [ ] Preparar la presentación y ensayar la demo
+- [ ] Fusionar `develop` en `main` y entregar
+
+### Próximos pasos
+
+Las mejoras que no entraron en el alcance están en el backlog de Trello con la etiqueta `Opcional`. Junto con las que han ido apareciendo durante el desarrollo, se agrupan así:
+
+**Funcionalidades**
+
+| Mejora | Detalle |
+| --- | --- |
+| Filtrar las órdenes por técnico | El backend ya acepta `?technicianId=`. Solo falta el selector en el listado. Ayuda a reasignar órdenes antes de desactivar a un técnico |
+| Órdenes de los próximos 7 días en el panel | Para planificar la semana |
+| Ascensores con más averías | Para detectar los equipos problemáticos |
+| Trabajo por técnico | Para repartir la carga entre el equipo |
+
+**Calidad y arquitectura**
+
+| Mejora | Detalle |
+| --- | --- |
+| Capa de servicios en el backend | Sacar las consultas y las reglas de negocio de los controladores a `server/services/`, para reutilizarlas y probarlas sin `req` ni `res` |
+| Más tests | Controladores y middleware con Supertest y una base de datos de pruebas, más componentes del frontend y E2E con Playwright |
+| Integración continua | GitHub Actions que ejecute los tests, el lint y la build en cada push a `develop` y `main` |
+| Token en cookie `httpOnly` | Para que el token no sea accesible desde JavaScript ante un posible XSS |
+| Timeout y cancelación en `apiFetch` | Con `AbortController`, para no dejar peticiones colgadas |
+
+**Infraestructura**
+
+| Mejora | Detalle |
+| --- | --- |
+| Entorno de pre-producción | `develop` desplegado como pre-producción y `main` como producción, cada uno con su base de datos |
+| Evitar el arranque en frío | Un *ping* periódico a `/api/health`, o un plan de pago de Render |
+
+### Visión de producto
+
+Hacia dónde podría crecer Argos como producto real para empresas mantenedoras:
+
+- **App para técnicos:** que cada técnico vea sus órdenes y rellene el parte desde el móvil, en el propio ascensor. El modelo de datos ya está preparado, porque los técnicos son usuarios con su propio rol.
+- **Firma del cliente** y **fotos** adjuntas al parte.
+- **Parte en PDF**, para enviarlo a la comunidad de vecinos o a la administración.
+- **Modo sin conexión**, para salas de máquinas o sótanos sin cobertura.
+- **Avisos automáticos** de revisiones próximas y vencidas.
+- **Otros sectores:** el sistema de plantillas de checklist ya es genérico, porque los campos se definen como datos y no en el código. Para dar servicio a climatización, calderas o electricidad bastaría con generalizar el "ascensor" a "equipo", con sus propios tipos, y crear las plantillas de cada sector.
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
