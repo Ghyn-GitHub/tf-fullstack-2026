@@ -640,7 +640,103 @@ Cada **parte** guarda las respuestas de una orden concreta, junto con una copia 
 
 ## Estructura del proyecto
 
-<!-- TODO -->
+El repositorio es un **monorepo** con dos proyectos independientes, cada uno con su `package.json`, sus dependencias y su despliegue:
+
+```
+tf-fullstack-2026/
+├── client/              # Frontend: React + Vite + Tailwind
+├── server/              # Backend: API REST con Express
+├── docs/screenshots/    # Capturas usadas en este README
+├── .prettierrc          # Formato de código común a los dos proyectos
+├── REQUISITOS.md        # Enunciado del proyecto final
+└── README.md
+```
+
+<details>
+<summary><strong>Ver la estructura completa de <code>client/</code></strong></summary>
+
+```
+client/
+├── public/
+│   └── favicon.svg
+├── src/
+│   ├── components/              # Componentes reutilizables, agrupados por entidad
+│   │   ├── auth/                # LoginForm (+ su test)
+│   │   ├── buildings/           # BuildingForm
+│   │   ├── dashboard/           # SummaryCard
+│   │   ├── elevators/           # ElevatorForm
+│   │   ├── layout/              # Header, Layout, ProtectedRoute
+│   │   ├── orders/              # OrderForm, OrderStatusBadge, ReportForm, ReportDetails
+│   │   ├── technicians/         # TechnicianForm
+│   │   └── ui/                  # Piezas genéricas: FormField, SelectField, Pagination, ConfirmDialog
+│   ├── context/                 # AuthContext + AuthProvider (sesión)
+│   ├── hooks/                   # useAuth, useFetch, useList
+│   ├── pages/                   # Una página por pantalla
+│   │   ├── buildings/           # Listado, detalle, alta y edición
+│   │   ├── elevators/           # Listado, alta, edición e historial
+│   │   ├── orders/              # Listado, detalle, alta, edición y parte
+│   │   ├── technicians/         # Listado, alta y edición
+│   │   ├── DashboardPage.jsx
+│   │   └── LoginPage.jsx
+│   ├── services/                # api.js (cliente HTTP) + un servicio por recurso
+│   ├── test/                    # setup.js de Vitest
+│   ├── utils/                   # validators, dates, forms, labels
+│   ├── App.jsx                  # Definición de rutas
+│   ├── index.css                # Tailwind + estilos base (foco visible)
+│   └── main.jsx                 # Punto de entrada
+├── .env.example                 # Variables de entorno necesarias
+├── eslint.config.js
+├── index.html
+├── package.json
+└── vite.config.js               # Vite + Tailwind + configuración de Vitest
+```
+
+</details>
+
+<details>
+<summary><strong>Ver la estructura completa de <code>server/</code></strong></summary>
+
+```
+server/
+├── config/
+│   ├── mongoDB.js               # Conexión a MongoDB (Mongoose)
+│   └── sqlDB.js                 # Conexión a PostgreSQL (Sequelize)
+├── controllers/                 # Lógica de cada recurso
+│   ├── auth.controller.js
+│   ├── buildings.controller.js
+│   ├── dashboard.controller.js
+│   ├── elevators.controller.js
+│   ├── health.controller.js
+│   ├── reports.controller.js
+│   ├── technicians.controller.js
+│   └── workOrders.controller.js
+├── docs/
+│   └── openapi.yaml             # Especificación OpenAPI 3 que sirve Swagger
+├── middlewares/
+│   ├── auth.middleware.js       # requireAdmin: verifica el JWT
+│   └── error.middleware.js      # 404 y gestión centralizada de errores
+├── models/
+│   ├── mongo/                   # ChecklistTemplate, Report
+│   └── sql/                     # Building, Elevator, User, WorkOrder + relaciones (index.js)
+├── routes/                      # Una ruta por recurso, montadas en /api
+├── seed/
+│   ├── data.js                  # Datos de ejemplo
+│   └── seed.js                  # Vacía y rellena las dos bases de datos
+├── tests/                       # Tests unitarios con Jest
+├── utils/                       # HttpError, paginación, fechas, token, validateAnswers…
+├── .env.example                 # Variables de entorno necesarias
+├── app.js                       # Configuración de Express (middlewares, rutas, Swagger)
+├── package.json
+└── server.js                    # Punto de entrada: conecta las bases de datos y arranca
+```
+
+</details>
+
+**Convenciones de nombres:**
+
+- **Backend:** `recurso.capa.js` (`buildings.controller.js`, `buildings.routes.js`), así se ve de un vistazo a qué capa pertenece cada archivo.
+- **Frontend:** componentes y páginas en `PascalCase.jsx`, hooks con el prefijo `use`, y servicios como `recurso.service.js`.
+- El código está en inglés, y los textos de la interfaz y los mensajes de la API en español.
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
