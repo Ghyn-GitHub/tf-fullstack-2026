@@ -6,7 +6,7 @@
 
 **Gestión del mantenimiento de ascensores: edificios, equipos, técnicos, órdenes de trabajo y partes de revisión en una sola aplicación.**
 
-[**Ver demo**](https://argos-app-4lg8.onrender.com) · [**API**](https://argos-api-izpa.onrender.com/api/health) · [**Documentación Swagger**](https://argos-api-izpa.onrender.com/api/docs)
+[**Ver demo**](https://argos-app-prod.onrender.com) · [**API**](https://argos-api-prod.onrender.com/api/health) · [**Documentación Swagger**](https://argos-api-prod.onrender.com/api/docs)
 
 <br />
 
@@ -114,10 +114,10 @@ La aplicación está desplegada en Render y se puede probar sin instalar nada:
 
 | Servicio                          | URL                                            |
 | --------------------------------- | ---------------------------------------------- |
-| Aplicación web (React)            | https://argos-app-4lg8.onrender.com            |
-| API REST (Express)                | https://argos-api-izpa.onrender.com/api        |
-| Documentación de la API (Swagger) | https://argos-api-izpa.onrender.com/api/docs   |
-| Estado de la API                  | https://argos-api-izpa.onrender.com/api/health |
+| Aplicación web (React)            | https://argos-app-prod.onrender.com            |
+| API REST (Express)                | https://argos-api-prod.onrender.com/api        |
+| Documentación de la API (Swagger) | https://argos-api-prod.onrender.com/api/docs   |
+| Estado de la API                  | https://argos-api-prod.onrender.com/api/health |
 
 ### Credenciales de prueba
 
@@ -933,17 +933,17 @@ Cada proyecto tiene sus propios scripts. Se ejecutan con `npm run <script>` desd
 
 ## API REST
 
-La API tiene **29 endpoints**, documentados con OpenAPI 3, y se pueden probar desde el navegador en **[Swagger](https://argos-api-izpa.onrender.com/api/docs)**.
+La API tiene **29 endpoints**, documentados con OpenAPI 3, y se pueden probar desde el navegador en **[Swagger](https://argos-api-prod.onrender.com/api/docs)**.
 
 |                   |                                                                                           |
 | ----------------- | ----------------------------------------------------------------------------------------- |
-| **URL base**      | `https://argos-api-izpa.onrender.com/api` (en local, `http://localhost:3000/api`)         |
+| **URL base**      | `https://argos-api-prod.onrender.com/api` (en local, `http://localhost:3000/api`)         |
 | **Formato**       | JSON en las peticiones y en las respuestas                                                |
 | **Autenticación** | Cabecera `Authorization: Bearer <token>`, en todos los endpoints salvo `login` y `health` |
 
 ### Documentación interactiva con Swagger
 
-La especificación completa está escrita a mano en OpenAPI 3 (`server/docs/openapi.yaml`) y se sirve con Swagger UI en **[`/api/docs`](https://argos-api-izpa.onrender.com/api/docs)**. Para cada endpoint documenta sus parámetros, el cuerpo de la petición, las respuestas posibles y ejemplos, y permite probarlo desde el navegador.
+La especificación completa está escrita a mano en OpenAPI 3 (`server/docs/openapi.yaml`) y se sirve con Swagger UI en **[`/api/docs`](https://argos-api-prod.onrender.com/api/docs)**. Para cada endpoint documenta sus parámetros, el cuerpo de la petición, las respuestas posibles y ejemplos, y permite probarlo desde el navegador.
 
 ![Swagger UI con los endpoints de la API agrupados por recurso](docs/screenshots/swagger-overview.png)
 
@@ -1083,12 +1083,12 @@ Todos los errores tienen el mismo formato. Cuando el fallo es de validación, se
 
 ```bash
 # 1. Iniciar sesión y copiar el token de la respuesta
-curl -X POST https://argos-api-izpa.onrender.com/api/auth/login \
+curl -X POST https://argos-api-prod.onrender.com/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"admin@argos.com","password":"BORzYjVZ24GuB-Mwexx_N2Ei"}'
 
 # 2. Usar el token en cualquier endpoint protegido
-curl https://argos-api-izpa.onrender.com/api/buildings?search=mirador \
+curl https://argos-api-prod.onrender.com/api/buildings?search=mirador \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -1346,35 +1346,41 @@ Puedes ver el resultado en las [capturas de móvil](#en-el-móvil) de la guía d
 
 ### Entornos
 
-|                    | Desarrollo                                                                    | Producción                              |
-| ------------------ | ----------------------------------------------------------------------------- | --------------------------------------- |
-| **Dónde**          | El ordenador de quien desarrolla                                              | Render                                  |
-| **Cliente**        | Servidor de Vite (`npm run dev`) en `localhost:5173`, con recarga en caliente | _Static Site_ con la build de Vite      |
-| **API**            | `nodemon` en `localhost:3000`, que se reinicia al guardar                     | _Web Service_ con `npm start`           |
-| **Variables**      | Archivos `.env` locales, que no se suben al repositorio                       | Panel de cada servicio en Render        |
-| **Bases de datos** | Proyecto de Supabase y clúster de Atlas                                       | Proyecto de Supabase y clúster de Atlas |
-| **Rama**           | Ramas `feature/*`                                                             | `develop`                               |
+|                    | Local                                                                         | Pre-producción                           | Producción                                       |
+| ------------------ | ----------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------ |
+| **Dónde**          | El ordenador de quien desarrolla                                              | Render                                   | Render                                           |
+| **Rama**           | Ramas `feature/*`                                                             | `develop`                                | `main`                                           |
+| **Cliente**        | Servidor de Vite (`npm run dev`) en `localhost:5173`, con recarga en caliente | _Static Site_ `argos-app-dev`            | _Static Site_ `argos-app-prod`                   |
+| **API**            | `nodemon` en `localhost:3000`, que se reinicia al guardar                     | _Web Service_ `argos-api-dev`            | _Web Service_ `argos-api-prod`                   |
+| **Variables**      | Archivos `.env` locales, que no se suben al repositorio                       | Panel de cada servicio en Render         | Panel de cada servicio en Render                 |
+| **Bases de datos** | Proyecto de Supabase y clúster de Atlas                                       | Las mismas que producción                | Proyecto de Supabase y clúster de Atlas          |
+| **Para qué**       | Desarrollar y probar cada funcionalidad                                       | Comprobar los cambios en un entorno real | La versión entregada, la que usa la demo pública |
 
-El código es el mismo en los dos entornos. Lo que cambia es la **configuración**, que se lee siempre de variables de entorno: URLs, cadenas de conexión y secretos. Nada de eso está escrito en el código.
+El código es el mismo en los tres entornos. Lo que cambia es la **configuración**, que se lee siempre de variables de entorno: URLs, cadenas de conexión y secretos. Nada de eso está escrito en el código.
+
+Pre-producción y producción **comparten las bases de datos**. Es una decisión consciente: los datos son de prueba y así no hay que mantener dos copias sincronizadas. La contrapartida es que lo que se cree o se borre en pre-producción también se ve en la demo; separarlas está entre los [próximos pasos](#próximos-pasos).
 
 ### Flujo de despliegue
 
 ```mermaid
 flowchart LR
-    F["feature/*<br/>desarrollo"] -->|"merge --no-ff"| D["develop"]
-    D -->|"git push"| R["Render detecta el push"]
-    R --> B1["Build y despliegue<br/>del cliente"]
-    R --> B2["Build y despliegue<br/>de la API"]
-    D -->|"entrega final"| M["main"]
+    F["feature/*<br/>local"] -->|"merge --no-ff"| D["develop"]
+    D -->|"git push"| PRE["Render: pre-producción<br/>argos-app-dev · argos-api-dev"]
+    D -->|"merge"| M["main"]
+    M -->|"git push"| PRO["Render: producción<br/>argos-app-prod · argos-api-prod"]
 ```
 
 1. Cada funcionalidad se desarrolla en su rama `feature/*` y se prueba en local.
 2. Al terminarla, se fusiona en `develop` con `--no-ff` y se sube a GitHub.
-3. Render detecta el push en `develop` y vuelve a desplegar los servicios automáticamente.
-4. Se comprueba la funcionalidad en producción, también desde el móvil.
-5. Para la entrega, `develop` se fusiona en `main`.
+3. Render detecta el push en `develop` y despliega automáticamente el cliente y la API de **pre-producción**.
+4. Se comprueba la funcionalidad en pre-producción, también desde el móvil.
+5. Cuando está comprobada, `develop` se fusiona en `main` y Render despliega **producción** de la misma forma.
+
+Los cambios siempre entran por `develop` y pasan a `main` con un merge, nunca directamente, para que las dos ramas no se separen.
 
 ### Configuración en Render
+
+Cada entorno tiene su propio cliente y su propia API, con la misma configuración. Solo cambian la rama de la que se despliegan y los valores de `VITE_API_URL` y `CLIENT_URL`.
 
 |                          | Cliente                                   | API                                                                       |
 | ------------------------ | ----------------------------------------- | ------------------------------------------------------------------------- |
@@ -1391,7 +1397,7 @@ La API se instala con `npm ci` en lugar de `npm install`: instala exactamente la
 > **Dos detalles que hacen que funcione:**
 >
 > - **La regla de reescritura del cliente.** React Router gestiona las rutas en el navegador, pero si alguien recarga `/orders/17`, el servidor estático busca un archivo que no existe. La regla le sirve siempre `index.html` y React Router hace el resto.
-> - **Cada servicio apunta al otro.** `VITE_API_URL` del cliente lleva la URL de la API, y `CLIENT_URL` de la API lleva la del cliente, que es el único origen que CORS acepta. Además, `VITE_API_URL` se incrusta en el código al compilar, así que si cambia hay que volver a desplegar el cliente.
+> - **Cada servicio apunta al otro de su mismo entorno.** `VITE_API_URL` del cliente lleva la URL de la API terminada en `/api`, y `CLIENT_URL` de la API lleva la del cliente, sin barra final, que es el único origen que CORS acepta. Así el cliente de pre-producción no puede llamar a la API de producción, ni al revés. Además, `VITE_API_URL` se incrusta en el código al compilar, así que si cambia hay que volver a desplegar el cliente.
 
 ### Bases de datos en la nube
 
@@ -1403,7 +1409,7 @@ La API se instala con `npm ci` en lugar de `npm install`: instala exactamente la
 El esquema y los datos de ejemplo se cargan con el [seed](#4-crear-las-tablas-y-cargar-los-datos-de-ejemplo), ejecutado con las variables de producción.
 
 > [!NOTE]
-> **Plan gratuito.** El _Web Service_ de Render se suspende tras unos 15 minutos sin peticiones, y la primera petición después tarda unos segundos en despertarlo. Se valoró un "ping" periódico para mantenerlo despierto, pero se descartó para no agotar las horas gratuitas mensuales de Render. En las pruebas, el arranque en frío es corto.
+> **Plan gratuito.** Cada _Web Service_ de Render se suspende tras unos 15 minutos sin peticiones, y la primera petición después tarda unos segundos en despertarlo. Se valoró un "ping" periódico para mantenerlo despierto, pero se descartó para no agotar las horas gratuitas mensuales de Render. En las pruebas, el arranque en frío es corto.
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
@@ -1443,8 +1449,8 @@ gitGraph
 
 | Rama                | Uso                                                                                                         |
 | ------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `main`              | Versión entregada. Solo recibe `develop` al final                                                           |
-| `develop`           | Rama de integración, que es la que despliega Render                                                         |
+| `main`              | Versión entregada, desplegada en producción. Solo recibe merges de `develop`                                |
+| `develop`           | Rama de integración, desplegada en pre-producción                                                           |
 | `feature/*`         | Una por funcionalidad: `feature/auth`, `feature/work-orders`, `feature/orders-frontend`, `feature/swagger`… |
 | `chore/*`, `docs/*` | Tareas de mantenimiento y documentación: `chore/favicon`, `docs/readme`                                     |
 
@@ -1522,7 +1528,7 @@ Correspondencia entre los requisitos del [enunciado](REQUISITOS.md) y lo que se 
 | Paginación                            | ✅  | Todos los listados, con `page` y `limit` (máximo 50)                                                 |
 | Autenticación con JWT                 | ✅  | Ver [Autenticación y roles](#autenticación-y-roles)                                                  |
 | Autenticación con Google              | ❌  | Fuera del alcance: el acceso es solo para el personal de oficina, con cuentas creadas por la empresa |
-| Documentación con Swagger             | ✅  | OpenAPI 3 en [`/api/docs`](https://argos-api-izpa.onrender.com/api/docs)                             |
+| Documentación con Swagger             | ✅  | OpenAPI 3 en [`/api/docs`](https://argos-api-prod.onrender.com/api/docs)                             |
 | Testing unitario                      | ✅  | 27 tests con Jest. Ver [Testing](#testing)                                                           |
 | Testing E2E                           | ❌  | Sustituido por pruebas manuales en producción. Previsto con Playwright                               |
 | Librerías                             | ✅  | bcryptjs, jsonwebtoken, cors, dotenv, swagger-ui-express… Ver [Stack](#backend)                      |
@@ -1601,10 +1607,10 @@ Las mejoras que no entraron en el alcance están en el backlog de Trello con la 
 
 **Infraestructura**
 
-| Mejora                     | Detalle                                                                                          |
-| -------------------------- | ------------------------------------------------------------------------------------------------ |
-| Entorno de pre-producción  | `develop` desplegado como pre-producción y `main` como producción, cada uno con su base de datos |
-| Evitar el arranque en frío | Un _ping_ periódico a `/api/health`, o un plan de pago de Render                                 |
+| Mejora                     | Detalle                                                                           |
+| -------------------------- | --------------------------------------------------------------------------------- |
+| Bases de datos por entorno | Pre-producción y producción ya están separados, pero comparten las bases de datos |
+| Evitar el arranque en frío | Un _ping_ periódico a `/api/health`, o un plan de pago de Render                  |
 
 ### Visión de producto
 
