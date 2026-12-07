@@ -1145,7 +1145,74 @@ sequenceDiagram
 
 ## Validaciones
 
-<!-- TODO -->
+Los datos se validan en **tres capas**. Cada una tiene su función, y ninguna confía en que la anterior haya hecho su trabajo:
+
+```mermaid
+flowchart LR
+    U(["Usuario"]) --> F["1 · Formulario React<br/>respuesta inmediata"]
+    F --> C["2 · Controlador<br/>limpia y comprueba la petición"]
+    C --> M["3 · Modelo<br/>Sequelize / Mongoose"]
+    M --> DB[("Base de datos")]
+    F -.->|"error en el campo"| U
+    C -.->|"400 / 409"| U
+    M -.->|"400 con detalle por campo"| U
+```
+
+| Capa | Qué hace | Por qué |
+| --- | --- | --- |
+| **1. Formulario** | Comprueba los campos antes de enviar y muestra el error junto a cada uno | Respuesta inmediata, sin esperar a la red |
+| **2. Controlador** | Se queda solo con los campos permitidos, quita espacios, valida identificadores y aplica las reglas de negocio | La API no puede fiarse del cliente: cualquiera puede llamarla directamente, por ejemplo con `curl` |
+| **3. Modelo** | Valida formatos, tipos, valores permitidos y coherencia antes de escribir | Es la última barrera, y protege los datos venga la petición de donde venga, incluido el seed |
+
+### Expresiones regulares
+
+Las mismas regex están en el frontend (`client/src/utils/validators.js`) y en el backend (modelos y controladores), así que el usuario ve en el formulario el mismo criterio que luego aplica la API.
+
+| Dato | Regex | Qué acepta | Dónde se aplica |
+| --- | --- | --- | --- |
+| Email | `^[^\s@]+@[^\s@]+\.[^\s@]+$` | Texto sin espacios con una `@` y un dominio con punto | Login y formulario de técnico. El controlador de login la repite, y el modelo `User` añade además `isEmail` |
+| Código postal | `^(0[1-9]\|[1-4]\d\|5[0-2])\d{3}$` | 5 dígitos con un prefijo de provincia española real, del `01` al `52`. Rechaza, por ejemplo, `00000` o `53000` | Formulario y modelo de edificio |
+| Teléfono | `^[6-9]\d{8}$` | 9 dígitos que empiezan por 6 o 7 (móvil) o por 8 o 9 (fijo) | Formulario y modelo de edificio |
+| Código de ascensor | `^ASC-\d{4}$` | `ASC-` seguido de 4 dígitos, por ejemplo `ASC-0042`. Se guarda siempre en mayúsculas | Formulario y modelo de ascensor |
+| Clave de campo de plantilla | `^[a-z][a-zA-Z0-9]*$` | Identificador en *camelCase* que empieza por minúscula, por ejemplo `motorTemperature` | Esquema `ChecklistTemplate` de Mongoose |
+
+### Otras validaciones
+
+<details>
+<summary><strong>Frontend</strong></summary>
+
+<br />
+
+- Campos obligatorios en todos los formularios, con el mensaje de error asociado al campo (`aria-invalid` y `aria-describedby`) para los lectores de pantalla.
+- Se quitan los espacios de los extremos de los textos antes de enviarlos (`trimValues`).
+- El formulario del parte se genera a partir de la plantilla y comprueba que los campos obligatorios estén respondidos. Las preguntas de sí/no son botones de opción, así que "sin responder" nunca se confunde con "no".
+- El botón de envío se desactiva mientras la petición está en curso, para evitar envíos dobles.
+- Los errores de la API (por ejemplo, un 409) se muestran en el propio formulario o diálogo.
+
+</details>
+
+<details>
+<summary><strong>Backend: controladores</strong></summary>
+
+<br />
+
+- **Lista blanca de campos** (`pickFields`): de cada petición solo se toman los campos previstos, así que no se puede, por ejemplo, cambiar el `role` de un técnico o el `status` de una orden mandándolo en el cuerpo.
+- **Identificadores** (`parseId`): cualquier id de la URL, del cuerpo o de la *query string* tiene que ser un entero positivo. Si no lo es, se responde 400 antes de llegar a la base de datos.
+- **Referencias existentes:** al crear un ascensor se comprueba que el edificio existe, y al crear una orden, que existen el ascensor y el técnico, y que el técnico está activo.
+- **Respuestas del parte** (`validateAnswers`): cada respuesta se valida contra su campo de la plantilla. Se comprueba el tipo (booleano, número finito, texto de hasta 1000 caracteres u opción de la lista), que estén todos los obligatorios y que no se responda a campos que la plantilla no tiene.
+- **Parámetros de los listados:** la paginación se limita a un máximo de 50, y la ordenación solo acepta los campos previstos. Un valor desconocido no da error: se usa el valor por defecto.
+
+</details>
+
+<details>
+<summary><strong>Backend: modelos</strong></summary>
+
+<br />
+
+- **Sequelize:** campos obligatorios y no vacíos, `ENUM` para los tipos y los estados, email único y normalizado, código de ascensor único, y validaciones de modelo que cruzan campos. Por ejemplo, que una orden iniciada tenga técnico, que `completed_at` solo exista en las órdenes completadas o que un administrador tenga contraseña.
+- **Mongoose:** tipos de campo permitidos en las plantillas, opciones obligatorias (al menos dos) solo en los campos de selección, claves de campo sin repetir, `elevatorType` obligatorio solo en las plantillas preventivas, versión entera y positiva, y observaciones del parte de hasta 1000 caracteres.
+
+</details>
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
