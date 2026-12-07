@@ -95,7 +95,64 @@ La base de datos de la demo es de pruebas y se rellena con datos de ejemplo medi
 
 ## Funcionalidades
 
-<!-- TODO -->
+### Acceso
+
+- Inicio de sesión con email y contraseña, con autenticación **JWT**.
+- Todas las pantallas están protegidas: sin sesión, la aplicación redirige al login.
+- La sesión se conserva al recargar la página, hasta que se cierra o caduca el token.
+
+### Panel de control
+
+- **Resumen** con cuatro indicadores: órdenes pendientes, en curso, atrasadas y completadas este mes.
+- **Órdenes que requieren atención:** averías abiertas y órdenes cuya fecha prevista ya ha pasado, ordenadas de la más antigua a la más reciente.
+
+### Edificios
+
+- Listado paginado con **búsqueda** por nombre o dirección y **ordenación**.
+- Alta, edición y borrado. Cada edificio guarda su dirección, código postal y una persona de contacto con su teléfono.
+- **Ficha del edificio** con todos sus ascensores. Desde ahí se añaden ascensores nuevos y se crean órdenes para cada uno.
+
+### Ascensores
+
+- Listado general paginado con búsqueda por código y **filtro por tipo** (eléctrico o hidráulico).
+- Alta, edición y borrado desde la ficha de su edificio. Cada ascensor guarda su código, tipo, fabricante y modelo.
+- **Historial del ascensor:** ficha del equipo y todas sus órdenes, cada una con su parte o con el aviso "Sin parte".
+
+### Técnicos
+
+- Listado paginado con búsqueda por nombre o email y **filtro por estado** (activo o inactivo).
+- Alta, edición, activación o desactivación y borrado.
+
+### Órdenes de trabajo
+
+- Se crean desde el ascensor. Pueden ser **preventivas o por avería**, y llevan fecha prevista, descripción y técnico asignado.
+- Listado paginado con **filtros** por estado, por tipo y solo atrasadas, y con orden por fecha.
+- **Ciclo de vida:** pendiente → en curso → completada. La ficha de la orden solo muestra las acciones posibles en cada estado (iniciar, editar, registrar parte, eliminar).
+
+### Partes de revisión
+
+- Al registrar el parte, la aplicación carga la **checklist que corresponde** a la orden:
+  - Preventiva de ascensor **eléctrico**: su propia plantilla.
+  - Preventiva de ascensor **hidráulico**: otra plantilla distinta.
+  - **Avería**: una plantilla común para cualquier ascensor.
+- El formulario se genera a partir de la plantilla, con campos de sí/no, número, texto u opciones, algunos obligatorios. Además admite observaciones libres.
+- Al guardar el parte, la orden pasa automáticamente a **completada**.
+- El parte queda visible en la ficha de la orden y en el historial del ascensor.
+
+### Reglas de negocio
+
+La API protege la coherencia de los datos con estas reglas, y la interfaz muestra un mensaje claro cuando se incumple alguna:
+
+| Regla | Motivo |
+| --- | --- |
+| No se puede borrar un edificio que tiene ascensores | Evita dejar ascensores sin edificio |
+| No se puede borrar un ascensor que tiene órdenes | Conserva su historial |
+| No se puede borrar un técnico con órdenes, solo desactivarlo | Las órdenes antiguas siguen mostrando quién las hizo |
+| No se puede desactivar un técnico con órdenes pendientes o en curso | Ninguna orden abierta se queda sin técnico disponible |
+| Una orden solo se puede iniciar si está pendiente y tiene un técnico activo asignado | Nadie empieza un trabajo sin responsable |
+| Solo se pueden borrar órdenes pendientes | El trabajo empezado o terminado no desaparece |
+| Una orden completada ya no se puede modificar | El parte registrado no se puede alterar después |
+| El parte solo se registra en órdenes en curso, y sus respuestas se validan contra la plantilla | No hay partes incompletos ni con datos de otro formulario |
 
 ## Guía de uso
 
