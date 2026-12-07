@@ -1313,7 +1313,65 @@ Puedes ver el resultado en las [capturas de móvil](#en-el-móvil) de la guía d
 
 ## Entornos y despliegue
 
-<!-- TODO -->
+### Entornos
+
+| | Desarrollo | Producción |
+| --- | --- | --- |
+| **Dónde** | El ordenador de quien desarrolla | Render |
+| **Cliente** | Servidor de Vite (`npm run dev`) en `localhost:5173`, con recarga en caliente | *Static Site* con la build de Vite |
+| **API** | `nodemon` en `localhost:3000`, que se reinicia al guardar | *Web Service* con `npm start` |
+| **Variables** | Archivos `.env` locales, que no se suben al repositorio | Panel de cada servicio en Render |
+| **Bases de datos** | Proyecto de Supabase y clúster de Atlas | Proyecto de Supabase y clúster de Atlas |
+| **Rama** | Ramas `feature/*` | `develop` |
+
+El código es el mismo en los dos entornos. Lo que cambia es la **configuración**, que se lee siempre de variables de entorno: URLs, cadenas de conexión y secretos. Nada de eso está escrito en el código.
+
+### Flujo de despliegue
+
+```mermaid
+flowchart LR
+    F["feature/*<br/>desarrollo"] -->|"merge --no-ff"| D["develop"]
+    D -->|"git push"| R["Render detecta el push"]
+    R --> B1["Build y despliegue<br/>del cliente"]
+    R --> B2["Build y despliegue<br/>de la API"]
+    D -->|"entrega final"| M["main"]
+```
+
+1. Cada funcionalidad se desarrolla en su rama `feature/*` y se prueba en local.
+2. Al terminarla, se fusiona en `develop` con `--no-ff` y se sube a GitHub.
+3. Render detecta el push en `develop` y vuelve a desplegar los servicios automáticamente.
+4. Se comprueba la funcionalidad en producción, también desde el móvil.
+5. Para la entrega, `develop` se fusiona en `main`.
+
+### Configuración en Render
+
+| | Cliente | API |
+| --- | --- | --- |
+| **Tipo de servicio** | Static Site | Web Service (Node) |
+| **Directorio raíz** | `client` | `server` |
+| **Build Command** | `npm install && npm run build` | `npm ci` |
+| **Publish / Start** | Publica `dist/` | `npm start` |
+| **Variables de entorno** | `VITE_API_URL` | `CLIENT_URL`, `DATABASE_URL`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN` |
+| **Extra** | Regla de reescritura `/*` → `/index.html` | — |
+
+La API se instala con `npm ci` en lugar de `npm install`: instala exactamente las versiones de `package-lock.json`, sin actualizar ninguna, así que en producción corre lo mismo que se probó en local.
+
+> [!IMPORTANT]
+> **Dos detalles que hacen que funcione:**
+> - **La regla de reescritura del cliente.** React Router gestiona las rutas en el navegador, pero si alguien recarga `/orders/17`, el servidor estático busca un archivo que no existe. La regla le sirve siempre `index.html` y React Router hace el resto.
+> - **Cada servicio apunta al otro.** `VITE_API_URL` del cliente lleva la URL de la API, y `CLIENT_URL` de la API lleva la del cliente, que es el único origen que CORS acepta. Además, `VITE_API_URL` se incrusta en el código al compilar, así que si cambia hay que volver a desplegar el cliente.
+
+### Bases de datos en la nube
+
+| Servicio | Base de datos | Notas |
+| --- | --- | --- |
+| [Supabase](https://supabase.com) | PostgreSQL | Conexión por SSL mediante `DATABASE_URL` |
+| [MongoDB Atlas](https://www.mongodb.com/atlas) | MongoDB | Conexión mediante `MONGO_URI`. El acceso por red está **restringido por IP**: solo se admiten los rangos de IPs de salida de Render (que aparecen en el panel del servicio, en *Connect → Outbound*) y los equipos de desarrollo, en lugar de abrirlo a cualquier IP con `0.0.0.0/0` |
+
+El esquema y los datos de ejemplo se cargan con el [seed](#4-crear-las-tablas-y-cargar-los-datos-de-ejemplo), ejecutado con las variables de producción.
+
+> [!NOTE]
+> **Plan gratuito.** El *Web Service* de Render se suspende tras unos 15 minutos sin peticiones, y la primera petición después tarda unos segundos en despertarlo. Se valoró un "ping" periódico para mantenerlo despierto, pero se descartó para no agotar las horas gratuitas mensuales de Render. En las pruebas, el arranque en frío es corto.
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
