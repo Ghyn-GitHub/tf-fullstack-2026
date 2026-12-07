@@ -1,0 +1,898 @@
+openapi: 3.0.3
+info:
+  title: Argos API
+  version: 1.0.0
+  description: |
+    API REST de Argos, gestión de mantenimiento de ascensores.
+
+    Todas las rutas, salvo `/api/health` y `/api/auth/login`, necesitan un token
+    de administrador. Haz login, copia el `token` y pégalo en **Authorize**.
+servers:
+  - url: /
+tags:
+  - name: Health
+  - name: Auth
+  - name: Edificios
+  - name: Ascensores
+  - name: Técnicos
+  - name: Órdenes
+  - name: Partes
+  - name: Dashboard
+security:
+  - bearerAuth: []
+
+paths:
+  /api/health:
+    get:
+      tags: [Health]
+      summary: Comprueba que el servidor responde
+      security: []
+      responses:
+        '200':
+          description: Servidor en marcha
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Inicia sesión como administrador
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        '200':
+          description: Login correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+                  user: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Devuelve el usuario de la sesión actual
+      responses:
+        '200':
+          description: Usuario autenticado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/buildings:
+    get:
+      tags: [Edificios]
+      summary: Lista los edificios
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: search
+          in: query
+          description: Busca en el nombre y la dirección
+          schema: { type: string }
+        - name: sort
+          in: query
+          schema:
+            { type: string, enum: [name, postalCode, createdAt], default: name }
+        - $ref: '#/components/parameters/Order'
+      responses:
+        '200':
+          description: Página de edificios
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Building' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Edificios]
+      summary: Crea un edificio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/BuildingInput'
+              required: [name, address, postalCode, contactName, contactPhone]
+      responses:
+        '201':
+          description: Edificio creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Building' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/buildings/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Edificios]
+      summary: Devuelve un edificio con sus ascensores
+      responses:
+        '200':
+          description: Edificio encontrado
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Building'
+                  - type: object
+                    properties:
+                      elevators:
+                        type: array
+                        items: { $ref: '#/components/schemas/Elevator' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Edificios]
+      summary: Modifica un edificio (solo los campos enviados)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BuildingInput' }
+      responses:
+        '200':
+          description: Edificio modificado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Building' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Edificios]
+      summary: Elimina un edificio sin ascensores
+      responses:
+        '204': { description: Edificio eliminado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/elevators:
+    get:
+      tags: [Ascensores]
+      summary: Lista los ascensores
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: search
+          in: query
+          description: Busca en el código
+          schema: { type: string }
+        - name: type
+          in: query
+          schema: { $ref: '#/components/schemas/ElevatorType' }
+        - name: buildingId
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [code, type, createdAt], default: code }
+        - $ref: '#/components/parameters/Order'
+      responses:
+        '200':
+          description: Página de ascensores
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Elevator' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Ascensores]
+      summary: Crea un ascensor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ElevatorInput'
+              required: [buildingId, code, type, manufacturer, model]
+      responses:
+        '201':
+          description: Ascensor creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Elevator' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/elevators/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Ascensores]
+      summary: Devuelve un ascensor
+      responses:
+        '200':
+          description: Ascensor encontrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Elevator' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Ascensores]
+      summary: Modifica un ascensor (solo los campos enviados)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ElevatorInput' }
+      responses:
+        '200':
+          description: Ascensor modificado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Elevator' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Ascensores]
+      summary: Elimina un ascensor sin órdenes
+      responses:
+        '204': { description: Ascensor eliminado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/elevators/{id}/history:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Ascensores]
+      summary: Historial de órdenes de un ascensor, con su parte si lo tiene
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Ascensor y página de su historial
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  elevator: { $ref: '#/components/schemas/Elevator' }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/HistoryOrder' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/technicians:
+    get:
+      tags: [Técnicos]
+      summary: Lista los técnicos
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: search
+          in: query
+          description: Busca en el nombre y el email
+          schema: { type: string }
+        - name: active
+          in: query
+          schema: { type: boolean }
+        - name: sort
+          in: query
+          schema:
+            { type: string, enum: [name, email, createdAt], default: name }
+        - $ref: '#/components/parameters/Order'
+      responses:
+        '200':
+          description: Página de técnicos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Technician' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Técnicos]
+      summary: Crea un técnico
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/TechnicianInput'
+              required: [name, email]
+      responses:
+        '201':
+          description: Técnico creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Technician' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/technicians/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Técnicos]
+      summary: Devuelve un técnico
+      responses:
+        '200':
+          description: Técnico encontrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Technician' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Técnicos]
+      summary: Modifica un técnico (solo los campos enviados)
+      description: No se puede desactivar un técnico con órdenes pendientes o en curso.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TechnicianInput' }
+      responses:
+        '200':
+          description: Técnico modificado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Technician' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Técnicos]
+      summary: Elimina un técnico sin órdenes
+      responses:
+        '204': { description: Técnico eliminado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/work-orders:
+    get:
+      tags: [Órdenes]
+      summary: Lista las órdenes de trabajo
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/OrderStatus' }
+        - name: type
+          in: query
+          schema: { $ref: '#/components/schemas/OrderType' }
+        - name: technicianId
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: elevatorId
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: overdue
+          in: query
+          description: Solo órdenes abiertas con la fecha prevista ya pasada
+          schema: { type: boolean }
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [scheduledDate, createdAt, status]
+            default: scheduledDate
+        - $ref: '#/components/parameters/Order'
+      responses:
+        '200':
+          description: Página de órdenes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/WorkOrder' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Órdenes]
+      summary: Crea una orden pendiente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/WorkOrderInput'
+              required: [elevatorId, type, scheduledDate, description]
+      responses:
+        '201':
+          description: Orden creada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkOrder' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/work-orders/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Órdenes]
+      summary: Devuelve una orden
+      responses:
+        '200':
+          description: Orden encontrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkOrder' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Órdenes]
+      summary: Modifica una orden (solo los campos enviados)
+      description: |
+        Las órdenes completadas no se pueden modificar. El ascensor y el tipo
+        solo se pueden cambiar mientras la orden está pendiente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkOrderInput' }
+      responses:
+        '200':
+          description: Orden modificada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkOrder' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Órdenes]
+      summary: Elimina una orden pendiente
+      responses:
+        '204': { description: Orden eliminada }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/work-orders/{id}/start:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags: [Órdenes]
+      summary: Inicia una orden pendiente con técnico activo
+      responses:
+        '200':
+          description: Orden en curso
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkOrder' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/work-orders/{id}/template:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Partes]
+      summary: Devuelve la plantilla de checklist que corresponde a la orden
+      responses:
+        '200':
+          description: Última versión de la plantilla
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChecklistTemplate' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/work-orders/{id}/report:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Partes]
+      summary: Devuelve el parte de una orden
+      responses:
+        '200':
+          description: Parte de la orden
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Report' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Partes]
+      summary: Registra el parte y completa la orden
+      description: |
+        La orden tiene que estar en curso. Las respuestas se validan con la
+        plantilla. Si ya existía un parte de un intento anterior, se reutiliza
+        sin cambios y la respuesta es 200.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReportInput' }
+      responses:
+        '200':
+          description: Parte ya existente, orden completada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReportResult' }
+        '201':
+          description: Parte creado, orden completada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReportResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/dashboard:
+    get:
+      tags: [Dashboard]
+      summary: Resumen de órdenes y órdenes que necesitan atención
+      responses:
+        '200':
+          description: Datos del dashboard
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  summary:
+                    type: object
+                    properties:
+                      pending: { type: integer }
+                      inProgress: { type: integer }
+                      overdue: { type: integer }
+                      completedThisMonth: { type: integer }
+                  attention:
+                    type: array
+                    description: Averías abiertas y órdenes atrasadas (máximo 10)
+                    items: { $ref: '#/components/schemas/WorkOrder' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+    Order:
+      name: order
+      in: query
+      schema: { type: string, enum: [asc, desc], default: asc }
+
+  responses:
+    BadRequest:
+      description: Datos o identificador no válidos
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: Falta el token o no es válido
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: El usuario no es administrador
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: No existe
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: La operación choca con el estado actual o con datos relacionados
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        message: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+
+    Pagination:
+      type: object
+      properties:
+        page: { type: integer }
+        limit: { type: integer }
+        total: { type: integer }
+        totalPages: { type: integer }
+
+    Timestamps:
+      type: object
+      properties:
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [admin] }
+
+    BuildingInput:
+      type: object
+      properties:
+        name: { type: string, example: Edificio Sol }
+        address: { type: string, example: 'Calle Mayor 1, Madrid' }
+        postalCode:
+          {
+            type: string,
+            pattern: '^(0[1-9]|[1-4]\d|5[0-2])\d{3}$',
+            example: '28013',
+          }
+        contactName: { type: string, example: Ana López }
+        contactPhone:
+          { type: string, pattern: '^[6-9]\d{8}$', example: '612345678' }
+
+    Building:
+      allOf:
+        - type: object
+          properties:
+            id: { type: integer }
+        - $ref: '#/components/schemas/BuildingInput'
+        - $ref: '#/components/schemas/Timestamps'
+
+    BuildingSummary:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        address: { type: string }
+
+    ElevatorType:
+      type: string
+      enum: [electric, hydraulic]
+
+    ElevatorInput:
+      type: object
+      properties:
+        buildingId: { type: integer, minimum: 1 }
+        code: { type: string, pattern: '^ASC-\d{4}$', example: ASC-0001 }
+        type: { $ref: '#/components/schemas/ElevatorType' }
+        manufacturer: { type: string, example: Otis }
+        model: { type: string, example: Gen2 }
+
+    Elevator:
+      allOf:
+        - type: object
+          properties:
+            id: { type: integer }
+        - $ref: '#/components/schemas/ElevatorInput'
+        - $ref: '#/components/schemas/Timestamps'
+        - type: object
+          properties:
+            building: { $ref: '#/components/schemas/BuildingSummary' }
+
+    TechnicianInput:
+      type: object
+      properties:
+        name: { type: string, example: Luis García }
+        email: { type: string, format: email, example: luis@argos.com }
+        isActive: { type: boolean, default: true }
+
+    Technician:
+      allOf:
+        - type: object
+          properties:
+            id: { type: integer }
+        - $ref: '#/components/schemas/TechnicianInput'
+        - $ref: '#/components/schemas/Timestamps'
+
+    OrderType:
+      type: string
+      enum: [preventive, breakdown]
+
+    OrderStatus:
+      type: string
+      enum: [pending, in_progress, completed]
+
+    WorkOrderInput:
+      type: object
+      properties:
+        elevatorId: { type: integer, minimum: 1 }
+        technicianId: { type: integer, minimum: 1, nullable: true }
+        type: { $ref: '#/components/schemas/OrderType' }
+        scheduledDate: { type: string, format: date, example: '2026-12-15' }
+        description: { type: string, example: Revisión mensual }
+
+    WorkOrderBase:
+      allOf:
+        - type: object
+          properties:
+            id: { type: integer }
+            status: { $ref: '#/components/schemas/OrderStatus' }
+            completedAt: { type: string, format: date-time, nullable: true }
+            isOverdue: { type: boolean }
+        - $ref: '#/components/schemas/WorkOrderInput'
+        - $ref: '#/components/schemas/Timestamps'
+
+    WorkOrder:
+      allOf:
+        - $ref: '#/components/schemas/WorkOrderBase'
+        - type: object
+          properties:
+            elevator:
+              type: object
+              properties:
+                id: { type: integer }
+                code: { type: string }
+                type: { $ref: '#/components/schemas/ElevatorType' }
+                building: { $ref: '#/components/schemas/BuildingSummary' }
+            technician:
+              type: object
+              nullable: true
+              properties:
+                id: { type: integer }
+                name: { type: string }
+                isActive: { type: boolean }
+
+    HistoryOrder:
+      allOf:
+        - $ref: '#/components/schemas/WorkOrderBase'
+        - type: object
+          properties:
+            technician:
+              type: object
+              nullable: true
+              properties:
+                id: { type: integer }
+                name: { type: string }
+            report:
+              type: object
+              nullable: true
+              properties:
+                id: { type: string }
+                submittedAt: { type: string, format: date-time }
+                templateName: { type: string }
+
+    TemplateField:
+      type: object
+      properties:
+        key: { type: string, example: doors }
+        label: { type: string, example: ¿Las puertas funcionan bien? }
+        type: { type: string, enum: [boolean, number, text, select] }
+        required: { type: boolean }
+        options:
+          type: array
+          description: Solo en los campos select
+          items: { type: string }
+
+    ChecklistTemplate:
+      type: object
+      properties:
+        _id: { type: string }
+        name: { type: string }
+        workType: { $ref: '#/components/schemas/OrderType' }
+        elevatorType: { $ref: '#/components/schemas/ElevatorType' }
+        version: { type: integer }
+        fields:
+          type: array
+          items: { $ref: '#/components/schemas/TemplateField' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    ReportInput:
+      type: object
+      required: [answers]
+      properties:
+        answers:
+          type: object
+          description: Una respuesta por cada key de la plantilla
+          additionalProperties:
+            oneOf:
+              - type: boolean
+              - type: number
+              - type: string
+          example:
+            brakes: Correcto
+            doors: true
+            emergencyLight: true
+            motorTemperature: 45
+        notes: { type: string, maxLength: 1000 }
+
+    Report:
+      type: object
+      properties:
+        _id: { type: string }
+        workOrderId: { type: integer }
+        registeredBy: { type: integer }
+        templateId: { type: string }
+        templateSnapshot:
+          type: object
+          properties:
+            name: { type: string }
+            version: { type: integer }
+            fields:
+              type: array
+              items: { $ref: '#/components/schemas/TemplateField' }
+        answers: { type: object }
+        notes: { type: string }
+        submittedAt: { type: string, format: date-time }
+
+    ReportResult:
+      type: object
+      properties:
+        workOrderId: { type: integer }
+        status: { type: string, enum: [completed] }
+        report: { $ref: '#/components/schemas/Report' }
