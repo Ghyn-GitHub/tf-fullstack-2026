@@ -50,7 +50,7 @@ Muchas empresas de mantenimiento de ascensores siguen organizando sus revisiones
 **Argos** centraliza todo el ciclo de trabajo en una sola aplicación web:
 
 1. La oficina da de alta los **edificios** y sus **ascensores**, y gestiona la plantilla de **técnicos**.
-2. Para cada ascensor crea una **orden de trabajo**, que puede ser preventiva o por avería, con su fecha prevista, y se la asigna a un técnico.
+2. Para cada ascensor crea una **orden de trabajo**, que puede ser preventiva o por avería, con su fecha programada, y se la asigna a un técnico.
 3. La orden avanza por sus estados: **pendiente → en curso → completada**.
 4. Al cerrarla se registra el **parte de revisión**, una checklist **adaptada al trabajo**: una revisión preventiva de un ascensor eléctrico no tiene las mismas comprobaciones que la de uno hidráulico, y una avería tiene su propio formulario.
 5. Todo queda en el **historial del ascensor**, y un **panel de control** resume el trabajo del mes y avisa de las órdenes que necesitan atención.
@@ -107,8 +107,8 @@ La base de datos de la demo es de pruebas y se rellena con datos de ejemplo medi
 
 ### Panel de control
 
-- **Resumen** con cuatro indicadores: órdenes pendientes, en curso, atrasadas y completadas este mes.
-- **Órdenes que requieren atención:** averías abiertas y órdenes cuya fecha prevista ya ha pasado, ordenadas de la más antigua a la más reciente.
+- **Resumen** con cuatro indicadores: órdenes pendientes, en curso, vencidas y completadas este mes.
+- **Órdenes que requieren atención:** averías abiertas y órdenes cuya fecha programada ya ha pasado, ordenadas de la más antigua a la más reciente.
 
 ### Edificios
 
@@ -129,8 +129,8 @@ La base de datos de la demo es de pruebas y se rellena con datos de ejemplo medi
 
 ### Órdenes de trabajo
 
-- Se crean desde el ascensor. Pueden ser **preventivas o por avería**, y llevan fecha prevista, descripción y técnico asignado.
-- Listado paginado con **filtros** por estado, por tipo y solo atrasadas, y con orden por fecha.
+- Se crean desde el ascensor. Pueden ser **preventivas o por avería**, y llevan fecha programada, descripción y técnico asignado.
+- Listado paginado con **filtros** por estado, por tipo y solo vencidas, y con orden por fecha.
 - **Ciclo de vida:** pendiente → en curso → completada. La ficha de la orden solo muestra las acciones posibles en cada estado (iniciar, editar, registrar parte, eliminar).
 
 ### Partes de revisión
@@ -162,7 +162,96 @@ La API protege la coherencia de los datos con estas reglas, y la interfaz muestr
 
 ## Guía de uso
 
-<!-- TODO -->
+Este recorrido sigue el ciclo completo de una orden de trabajo, desde que se crea hasta que su parte queda en el historial del ascensor. Puedes seguirlo en la [demo](#demo-en-vivo) con las credenciales de prueba.
+
+### 1. Iniciar sesión
+
+Entra con el email y la contraseña del administrador. Si los datos no tienen un formato válido, el formulario avisa antes de enviarlos. Si son incorrectos, muestra el error que devuelve la API.
+
+![Pantalla de inicio de sesión](docs/screenshots/01-login.png)
+
+### 2. Revisar el panel de control
+
+Es la pantalla de inicio. Los cuatro indicadores dan una foto rápida del trabajo, y la tabla de abajo muestra las órdenes que requieren atención: averías abiertas y órdenes vencidas. Desde el menú superior se llega a **Órdenes**, **Edificios**, **Ascensores** y **Técnicos**.
+
+![Panel de control con indicadores y órdenes que requieren atención](docs/screenshots/02-dashboard.png)
+
+### 3. Buscar un edificio
+
+En **Edificios** puedes buscar por nombre o dirección, ordenar el listado y moverte entre páginas. Con **Nuevo edificio** das de alta uno nuevo.
+
+![Listado de edificios con búsqueda y paginación](docs/screenshots/03-buildings.png)
+
+### 4. Abrir la ficha del edificio
+
+La ficha muestra los datos del edificio y la lista de sus ascensores. Desde aquí puedes añadir un ascensor, editarlo o borrarlo, y crear una **nueva orden** para cualquiera de ellos. Al pulsar el código de un ascensor se abre su historial.
+
+![Ficha de un edificio con sus ascensores](docs/screenshots/04-building-detail.png)
+
+### 5. Crear una orden de trabajo
+
+Elige si es **preventiva** o **avería**, la fecha programada, una descripción y el técnico. Solo aparecen los técnicos activos. La orden se crea en estado **pendiente**.
+
+![Formulario de nueva orden de trabajo](docs/screenshots/05-order-new.png)
+
+### 6. Gestionar la orden
+
+La ficha de la orden muestra solo las acciones posibles en su estado:
+
+- **Pendiente:** iniciar (si tiene técnico asignado), editar o eliminar.
+- **En curso:** registrar el parte o editar.
+- **Completada:** solo consulta, con el parte incluido.
+
+![Ficha de una orden pendiente con sus acciones](docs/screenshots/06-order-detail.png)
+
+### 7. Registrar el parte
+
+Con la orden en curso, **Registrar parte** abre la checklist que corresponde a su tipo y al tipo de ascensor. Los campos obligatorios están marcados, y se pueden añadir observaciones. Al guardar, la orden pasa a **completada**.
+
+![Formulario del parte de revisión generado a partir de la plantilla](docs/screenshots/07-report-form.png)
+
+### 8. Consultar la orden completada
+
+La orden muestra ahora el parte registrado: la plantilla usada, la fecha y cada respuesta. Ya no se puede modificar.
+
+![Orden completada con su parte de revisión](docs/screenshots/08-order-completed.png)
+
+### 9. Ver el historial del ascensor
+
+El historial reúne la ficha del ascensor y todas sus órdenes, con su parte o el aviso "Sin parte". Desde aquí también se puede crear una nueva orden.
+
+![Historial de órdenes de un ascensor](docs/screenshots/09-elevator-history.png)
+
+<details>
+<summary><strong>Más pantallas</strong></summary>
+
+<br />
+
+**Listado de órdenes con filtros** por estado, tipo y vencidas, y orden por fecha:
+
+![Listado de órdenes con filtros](docs/screenshots/10-orders.png)
+
+**Gestión de técnicos** con búsqueda y filtro por estado:
+
+![Listado de técnicos](docs/screenshots/11-technicians.png)
+
+**Confirmación antes de borrar.** Si la API rechaza el borrado por una regla de negocio, el diálogo muestra el motivo:
+
+![Diálogo de confirmación de borrado con mensaje de error](docs/screenshots/12-delete-dialog.png)
+
+</details>
+
+### En el móvil
+
+La aplicación está diseñada *mobile-first*: el menú se recoge en un botón de hamburguesa, y las tablas se desplazan en horizontal sin romper la página.
+
+<p align="center">
+  <img src="docs/screenshots/mobile-dashboard.png" alt="Panel de control en el móvil" width="30%" />
+  &nbsp;
+  <img src="docs/screenshots/mobile-menu.png" alt="Menú desplegable en el móvil" width="30%" />
+  &nbsp;
+  <img src="docs/screenshots/mobile-report.png" alt="Formulario del parte en el móvil" width="30%" />
+</p>
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
