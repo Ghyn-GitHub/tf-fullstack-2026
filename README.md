@@ -352,7 +352,128 @@ Aplicación **full stack en JavaScript**: React en el cliente, Express en el ser
 
 ## Arquitectura
 
-<!-- TODO -->
+### Vista general
+
+Argos sigue una arquitectura **cliente-servidor** con el frontend y el backend separados. Cada parte se despliega por su cuenta y se comunican solo por HTTP con JSON.
+
+```mermaid
+flowchart LR
+    U(["Usuario<br/>navegador o móvil"])
+
+    subgraph RENDER["Render"]
+        FE["Cliente React<br/>Static Site"]
+        BE["API Express<br/>Web Service"]
+    end
+
+    PG[("PostgreSQL<br/>Supabase")]
+    MG[("MongoDB<br/>MongoDB Atlas")]
+
+    U -->|"HTTPS"| FE
+    FE -->|"fetch + JSON<br/>Authorization: Bearer JWT"| BE
+    BE -->|"Sequelize"| PG
+    BE -->|"Mongoose"| MG
+```
+
+| Pieza | Alojamiento | Qué hace |
+| --- | --- | --- |
+| Cliente React | Render (Static Site) | Sirve la aplicación ya compilada por Vite. Todo el enrutamiento ocurre en el navegador |
+| API Express | Render (Web Service) | Recibe las peticiones, comprueba el token, aplica las reglas de negocio y habla con las dos bases de datos |
+| PostgreSQL | Supabase | Usuarios, edificios, ascensores y órdenes de trabajo |
+| MongoDB | MongoDB Atlas | Plantillas de checklist y partes de revisión |
+
+### Backend: la API por dentro
+
+La API está organizada por capas, al estilo **MVC sin vistas**: las rutas reciben la petición, los middlewares la filtran, los controladores aplican la lógica y los modelos hablan con la base de datos. La "vista" es la respuesta JSON.
+
+```mermaid
+flowchart TD
+    REQ(["Petición HTTP"]) --> APP["app.js<br/>cors · express.json"]
+    APP --> ROUTES["routes/<br/>una ruta por recurso"]
+    ROUTES --> AUTH{"auth.middleware<br/>requireAdmin"}
+    AUTH -->|"token válido"| CTRL["controllers/<br/>lógica y reglas de negocio"]
+    CTRL --> UTILS["utils/<br/>paginación · validación · fechas"]
+    CTRL --> SQL["models/sql<br/>Sequelize"]
+    CTRL --> MONGO["models/mongo<br/>Mongoose"]
+    SQL --> PG[("PostgreSQL")]
+    MONGO --> MG[("MongoDB")]
+    CTRL -->|"res.json()"| RES(["Respuesta JSON"])
+
+    AUTH -.->|"401 / 403"| ERR["error.middleware<br/>errores a JSON"]
+    CTRL -.->|"throw HttpError<br/>o error de validación"| ERR
+    ERR -.-> RES
+```
+
+| Capa | Carpeta | Responsabilidad |
+| --- | --- | --- |
+| Entrada | `server.js`, `app.js` | Conecta las dos bases de datos antes de abrir el puerto, y registra CORS, el parser de JSON, las rutas y Swagger |
+| Rutas | `routes/` | Asocian cada método y URL a su controlador, y protegen el recurso con `requireAdmin` |
+| Middlewares | `middlewares/` | `requireAdmin` verifica el JWT y que el usuario siga activo y sea administrador. `error.middleware` convierte cualquier error en una respuesta JSON coherente |
+| Controladores | `controllers/` | Leen la petición, aplican las reglas de negocio y construyen la respuesta |
+| Modelos | `models/sql`, `models/mongo` | Definen tablas, relaciones, esquemas y validaciones |
+| Utilidades | `utils/` | Funciones puras y reutilizables: paginación, validación de respuestas del parte, fechas, tokens… |
+| Configuración | `config/` | Conexión a PostgreSQL y a MongoDB |
+
+**Gestión de errores centralizada.** Express 5 captura por sí solo los errores de las funciones `async`, así que los controladores no necesitan `try/catch`: cuando algo no cuadra lanzan un `HttpError(409, 'mensaje')`. El middleware de errores lo traduce todo a un formato único `{ message, errors? }`, tanto esos errores propios como los de validación de Sequelize y Mongoose, los duplicados o los identificadores mal formados. Los errores inesperados devuelven un 500 genérico y no exponen detalles internos.
+
+### Frontend: el cliente por dentro
+
+```mermaid
+flowchart TD
+    MAIN["main.jsx<br/>BrowserRouter · AuthProvider"] --> APPR["App.jsx<br/>definición de rutas"]
+    APPR --> LOGIN["LoginPage"]
+    APPR --> PROT{"ProtectedRoute<br/>¿hay sesión?"}
+    PROT -->|"sí"| LAYOUT["Layout<br/>Header · main"]
+    PROT -.->|"no"| LOGIN
+    LAYOUT --> PAGES["pages/<br/>una por pantalla"]
+    PAGES --> COMP["components/<br/>formularios · tablas · ui"]
+    PAGES --> HOOKS["hooks/<br/>useList · useFetch · useAuth"]
+    HOOKS --> SERV["services/<br/>un servicio por recurso"]
+    SERV --> API["services/api.js<br/>apiFetch"]
+    API -->|"HTTP + JWT"| BACK(["API Express"])
+```
+
+| Capa | Carpeta | Responsabilidad |
+| --- | --- | --- |
+| Arranque | `main.jsx`, `App.jsx` | Monta el router y el contexto de sesión, y define las rutas públicas y protegidas |
+| Sesión | `context/` | `AuthProvider` guarda el usuario, hace login y logout, y recupera la sesión al recargar |
+| Páginas | `pages/` | Una por pantalla. Cargan los datos, gestionan la navegación y deciden qué mostrar |
+| Componentes | `components/` | Piezas presentacionales que reciben datos por props y avisan por callbacks. `ui/` reúne las genéricas: `FormField`, `SelectField`, `Pagination`, `ConfirmDialog` |
+| Hooks | `hooks/` | `useList` gestiona los listados paginados con filtros en la URL, `useFetch` carga un recurso y `useAuth` da acceso a la sesión |
+| Servicios | `services/` | Una función por endpoint. `api.js` centraliza `fetch`: añade el token, convierte el JSON y cierra la sesión si la API responde 401 |
+| Utilidades | `utils/` | Validadores (las mismas regex que el backend), formato de fechas y textos de estados y tipos |
+
+### Ejemplo de flujo completo: registrar un parte
+
+Esta operación recorre todas las capas y usa **las dos bases de datos** en la misma petición:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as Administrador
+    participant R as React<br/>ReportForm
+    participant S as orders.service<br/>apiFetch
+    participant M as requireAdmin
+    participant C as reports.controller
+    participant P as PostgreSQL
+    participant G as MongoDB
+
+    A->>R: Rellena la checklist y pulsa "Registrar parte"
+    R->>S: registerReport(id, { answers, notes })
+    S->>M: POST /api/work-orders/:id/report<br/>Authorization: Bearer JWT
+    M->>P: Verifica el token y busca el usuario
+    P-->>M: Admin activo
+    M->>C: next()
+    C->>P: Busca la orden con su ascensor
+    P-->>C: Orden "en curso", ascensor eléctrico
+    C->>G: Busca la plantilla (preventiva + eléctrico, última versión)
+    G-->>C: Plantilla con sus campos
+    C->>C: validateAnswers(campos, respuestas)
+    C->>G: Guarda el parte con una copia de la plantilla
+    C->>P: Marca la orden como completada
+    C-->>S: 201 Created
+    S-->>R: Datos del parte
+    R-->>A: Vuelve a la orden, ya completada y con su parte
+```
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
