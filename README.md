@@ -1478,9 +1478,66 @@ Tablero público: **[Argos - TF](https://trello.com/b/7vaTnlhT/argos-tf)**
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
-## Requisitos del curso
+## Requisitos del proyecto
 
-<!-- TODO -->
+Correspondencia entre los requisitos del [enunciado](REQUISITOS.md) y lo que se ha hecho en Argos. Las ideas del enunciado que no encajaban en el proyecto aparecen marcadas, con el motivo.
+
+**Leyenda:** ✅ hecho · ❌ no hecho
+
+### Requisitos generales
+
+| Requisito                                 |     | Dónde                                                                                                                         |
+| ----------------------------------------- | :-: | ----------------------------------------------------------------------------------------------------------------------------- |
+| Git con ramas y commits                   | ✅  | 20 ramas `feature/*`, merges `--no-ff` y Conventional Commits. Ver [Metodología](#git-modelo-de-ramas)                        |
+| README bien documentado                   | ✅  | Este documento                                                                                                                |
+| Trello con Scrum                          | ✅  | [Tablero público](https://trello.com/b/7vaTnlhT/argos-tf), 2 sprints e historias de usuario. Ver [Metodología](#trello-scrum) |
+| Código limpio                             | ✅  | Capas separadas, nombres consistentes, Prettier y ESLint. Ver [Estructura](#estructura-del-proyecto)                          |
+| Validaciones con regex                    | ✅  | Las mismas regex en el front y en el back. Ver [Validaciones](#expresiones-regulares)                                         |
+| Despliegue                                | ✅  | Render, Supabase y MongoDB Atlas. Ver [Despliegue](#entornos-y-despliegue)                                                    |
+| Aplicación full stack: React + Express    | ✅  | `client/` y `server/`                                                                                                         |
+| Bases de datos SQL y NoSQL con relaciones | ✅  | PostgreSQL y MongoDB. Ver [Modelo de datos](#modelo-de-datos)                                                                 |
+| Mobile-first y semántica HTML5            | ✅  | Ver [Accesibilidad y responsive](#accesibilidad-y-responsive)                                                                 |
+| Asincronía con HTTP                       | ✅  | `async/await` y `fetch` en el cliente, y controladores `async` en Express                                                     |
+
+### Requisitos del backend
+
+| Requisito                             |     | Dónde                                                                                                |
+| ------------------------------------- | :-: | ---------------------------------------------------------------------------------------------------- |
+| API REST con Express                  | ✅  | 29 endpoints. Ver [API REST](#api-rest)                                                              |
+| CRUD completo: GET, POST, PUT, DELETE | ✅  | Edificios, ascensores, técnicos y órdenes, además de `PATCH` para iniciar una orden                  |
+| Sin plantillas (Pug…)                 | ✅  | La API solo devuelve JSON, y la interfaz es React                                                    |
+| Al menos 2 o 3 relaciones             | ✅  | 3 relaciones 1:N en PostgreSQL, 1 referencia en MongoDB y 2 enlaces entre las dos bases              |
+| PostgreSQL + ORM Sequelize            | ✅  | `server/models/sql/`                                                                                 |
+| MongoDB + ODM Mongoose                | ✅  | `server/models/mongo/`                                                                               |
+| Paginación                            | ✅  | Todos los listados, con `page` y `limit` (máximo 50)                                                 |
+| Autenticación con JWT                 | ✅  | Ver [Autenticación y roles](#autenticación-y-roles)                                                  |
+| Autenticación con Google              | ❌  | Fuera del alcance: el acceso es solo para el personal de oficina, con cuentas creadas por la empresa |
+| Documentación con Swagger             | ✅  | OpenAPI 3 en [`/api/docs`](https://argos-api-izpa.onrender.com/api/docs)                             |
+| Testing unitario                      | ✅  | 27 tests con Jest. Ver [Testing](#testing)                                                           |
+| Testing E2E                           | ❌  | Sustituido por pruebas manuales en producción. Previsto con Playwright                               |
+| Librerías                             | ✅  | bcryptjs, jsonwebtoken, cors, dotenv, swagger-ui-express… Ver [Stack](#backend)                      |
+
+### Requisitos del frontend
+
+| Requisito                           |     | Dónde                                                                                          |
+| ----------------------------------- | :-: | ---------------------------------------------------------------------------------------------- |
+| Comunicación entre componentes      | ✅  | Datos por props y avisos por callbacks: los formularios reciben `onSubmit` e `initialValues`   |
+| `useState`                          | ✅  | Formularios, menú móvil y estados de carga                                                     |
+| `useEffect` con peticiones HTTP     | ✅  | `useFetch`, `useList` y `AuthProvider` (restaurar la sesión)                                   |
+| `useContext`                        | ✅  | `AuthContext`, consumido con el hook `useAuth`                                                 |
+| `useParams`                         | ✅  | Páginas de detalle, edición e historial (`/orders/:id`, `/elevators/:id/history`…)             |
+| `useRef`                            | ✅  | `ConfirmDialog`, para abrir y cerrar el `<dialog>` nativo con `showModal()`                    |
+| Custom hooks                        | ✅  | `useList`, `useFetch` y `useAuth` en `client/src/hooks/`                                       |
+| Testing unitario                    | ✅  | Vitest y Testing Library sobre `LoginForm`                                                     |
+| Testing E2E                         | ❌  | Ver el requisito equivalente del backend                                                       |
+| Enrutamiento                        | ✅  | React Router 8 con rutas anidadas, `Layout` común y rutas con parámetros                       |
+| Librería de estilos                 | ✅  | Tailwind CSS 4                                                                                 |
+| `reset.css`                         | ✅  | Preflight, la capa base de Tailwind, que normaliza los estilos del navegador                   |
+| Mobile-first y media queries        | ✅  | _Breakpoints_ `sm`, `md` y `lg` de Tailwind, que son media queries `min-width`                 |
+| Semántica HTML5                     | ✅  | `header`, `nav`, `main`, `section`, `article`, `dl`, `fieldset`, `dialog`                      |
+| Filtros de búsqueda y ordenación    | ✅  | Búsqueda, filtros y orden en todos los listados, guardados en la URL con `useSearchParams`     |
+| Manejo de formularios               | ✅  | Formularios controlados, validación por campo, errores de la API y botón desactivado al enviar |
+| Autenticación y protección de rutas | ✅  | `ProtectedRoute` y cierre de sesión automático ante un 401                                     |
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
