@@ -6,9 +6,47 @@
 
 **Gestión del mantenimiento de ascensores: edificios, equipos, técnicos, órdenes de trabajo y partes de revisión en una sola aplicación.**
 
-<!-- TODO: badges -->
-
 [**Ver demo**](https://argos-app-4lg8.onrender.com) · [**API**](https://argos-api-izpa.onrender.com/api/health) · [**Documentación Swagger**](https://argos-api-izpa.onrender.com/api/docs)
+
+<br />
+
+<table>
+  <tr>
+    <td align="center">
+      <strong>Frontend</strong><br />
+      <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 19" />
+      <img src="https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite 8" />
+      <img src="https://img.shields.io/badge/React_Router-8-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white" alt="React Router 8" />
+      <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <strong>Backend</strong><br />
+      <img src="https://img.shields.io/badge/Node.js-24-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js 24" />
+      <img src="https://img.shields.io/badge/Express-5-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express 5" />
+      <img src="https://img.shields.io/badge/JWT-Auth-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white" alt="JWT" />
+      <img src="https://img.shields.io/badge/Swagger-OpenAPI_3-85EA2D?style=for-the-badge&logo=swagger&logoColor=black" alt="Swagger OpenAPI 3" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <strong>Datos</strong><br />
+      <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+      <img src="https://img.shields.io/badge/Sequelize-6-52B0E7?style=for-the-badge&logo=sequelize&logoColor=white" alt="Sequelize 6" />
+      <img src="https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB" />
+      <img src="https://img.shields.io/badge/Mongoose-9-880000?style=for-the-badge&logo=mongoose&logoColor=white" alt="Mongoose 9" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <strong>Testing y despliegue</strong><br />
+      <img src="https://img.shields.io/badge/Jest-30-C21325?style=for-the-badge&logo=jest&logoColor=white" alt="Jest 30" />
+      <img src="https://img.shields.io/badge/Vitest-5-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" alt="Vitest 5" />
+      <img src="https://img.shields.io/badge/Render-Deploy-46E3B7?style=for-the-badge&logo=render&logoColor=black" alt="Render" />
+    </td>
+  </tr>
+</table>
 
 </div>
 
@@ -257,7 +295,58 @@ La aplicación está diseñada *mobile-first*: el menú se recoge en un botón d
 
 ## Stack tecnológico
 
-<!-- TODO -->
+Aplicación **full stack en JavaScript**: React en el cliente, Express en el servidor, y dos bases de datos (una relacional y otra documental), cada una con su ORM u ODM.
+
+### Frontend
+
+| Tecnología | Versión | Para qué se usa |
+| --- | --- | --- |
+| [React](https://react.dev) | 19.3 | Interfaz basada en componentes, hooks y Context para la sesión |
+| [Vite](https://vite.dev) | 8.4 | Servidor de desarrollo y build de producción |
+| [React Router](https://reactrouter.com) | 8.5 | Enrutamiento, rutas protegidas y filtros guardados en la URL |
+| [Tailwind CSS](https://tailwindcss.com) | 4.3 | Estilos *mobile-first* con clases de utilidad. Su capa base (Preflight) hace de `reset.css` |
+| Fetch API | nativa | Peticiones HTTP a la API, centralizadas en un único cliente (`services/api.js`) que añade el token |
+
+### Backend
+
+| Tecnología | Versión | Para qué se usa |
+| --- | --- | --- |
+| [Node.js](https://nodejs.org) | 24 | Entorno de ejecución del servidor |
+| [Express](https://expressjs.com) | 5.3 | API REST: rutas, controladores y middlewares |
+| [Sequelize](https://sequelize.org) | 6.37 | ORM para PostgreSQL: modelos, relaciones y validaciones |
+| [Mongoose](https://mongoosejs.com) | 9.13 | ODM para MongoDB: esquemas de plantillas y partes |
+| [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken) | 9.0 | Firma y verificación de los tokens JWT |
+| [bcryptjs](https://github.com/dcodeIO/bcrypt.js) | 3.0 | Hash de contraseñas |
+| [cors](https://github.com/expressjs/cors) | 2.8 | Solo admite peticiones del dominio del cliente |
+| [dotenv](https://github.com/motdotla/dotenv) | 18.0 | Carga de variables de entorno desde `.env` |
+| [swagger-ui-express](https://github.com/scottie1984/swagger-ui-express) + [js-yaml](https://github.com/nodeca/js-yaml) | 5.0 / 5.5 | Documentación interactiva de la API a partir de `docs/openapi.yaml` |
+
+### Bases de datos
+
+| Tecnología | Qué guarda |
+| --- | --- |
+| [PostgreSQL](https://www.postgresql.org) | Usuarios, edificios, ascensores y órdenes de trabajo: datos relacionados entre sí |
+| [MongoDB](https://www.mongodb.com) | Plantillas de checklist y partes de revisión: documentos con estructura variable |
+
+### Testing
+
+| Tecnología | Versión | Dónde |
+| --- | --- | --- |
+| [Jest](https://jestjs.io) | 30.5 | Backend: tests unitarios de las utilidades |
+| [Vitest](https://vitest.dev) | 5.1 | Frontend: ejecutor de tests integrado con Vite |
+| [Testing Library](https://testing-library.com) | React 16.3 · user-event 14.6 · jest-dom 8.0 | Frontend: tests de componentes desde el punto de vista del usuario |
+| [jsdom](https://github.com/jsdom/jsdom) | 31.0 | Frontend: simula el navegador en los tests |
+
+### Herramientas de desarrollo
+
+| Herramienta | Para qué se usa |
+| --- | --- |
+| [nodemon](https://nodemon.io) | Reinicia el servidor al guardar cambios |
+| [ESLint](https://eslint.org) | Análisis estático del cliente, con las reglas de hooks de React |
+| [Prettier](https://prettier.io) | Formato de código común en todo el repositorio |
+| [Git](https://git-scm.com) + [GitHub](https://github.com) | Control de versiones con ramas por funcionalidad |
+| [Trello](https://trello.com) | Tablero Scrum del proyecto |
+| [Render](https://render.com) | Despliegue del cliente y la API |
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
