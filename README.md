@@ -1218,7 +1218,50 @@ Las mismas regex están en el frontend (`client/src/utils/validators.js`) y en e
 
 ## Testing
 
-<!-- TODO -->
+| Proyecto | Herramientas | Archivos | Tests | Resultado |
+| --- | --- | :---: | :---: | :---: |
+| Backend | Jest | 5 | 27 | ✅ Todos pasan |
+| Frontend | Vitest + Testing Library + jsdom | 1 | 4 | ✅ Todos pasan |
+
+```bash
+cd server && npm test   # Jest
+cd client && npm test   # Vitest
+```
+
+Los nombres de los tests están en español y describen el comportamiento esperado, así que la salida de la ejecución se lee como una especificación.
+
+### Backend: tests unitarios con Jest
+
+Se prueban las **funciones puras de `utils/`**. Son las piezas en las que se apoyan todos los controladores: si fallan, falla toda la API.
+
+| Archivo | Qué comprueba |
+| --- | --- |
+| `validateAnswers.test.js` | Las respuestas del parte se validan contra la plantilla: acepta las válidas y quita espacios, exige las obligatorias, permite omitir las opcionales, y rechaza campos que no existen y tipos incorrectos |
+| `pagination.test.js` | Valores por defecto (página 1, 10 resultados), cálculo del *offset*, límite máximo de 50, valores no válidos y cálculo del total de páginas, incluido el caso sin resultados |
+| `parseId.test.js` | Convierte un id válido en número, y rechaza con un error 400 y un mensaje claro los valores que no son enteros positivos |
+| `pickFields.test.js` | Copia solo los campos permitidos (por ejemplo, ignora un `role: "admin"` colado en la petición), quita espacios de los textos y conserva los valores que no son texto, incluido `null` |
+| `dates.test.js` | La fecha de "hoy" usa la **hora de España** y no la UTC, y una orden solo está vencida si su fecha ya pasó y no está completada. Usa relojes simulados (`jest.useFakeTimers`) para fijar el momento exacto |
+
+### Frontend: test de componente con Vitest y Testing Library
+
+`LoginForm.test.jsx` prueba el formulario de login **como lo usaría una persona**: busca los campos por su etiqueta, escribe con `user-event` y comprueba lo que aparece en pantalla, sin depender de cómo está implementado por dentro.
+
+| Test | Qué comprueba |
+| --- | --- |
+| Email no válido | Muestra el error y **no** envía el formulario |
+| Falta la contraseña | Muestra el error y **no** envía el formulario |
+| Envío correcto | Envía el email sin espacios en los extremos y la contraseña |
+| Error de la API | Muestra el mensaje que devuelve la API y vuelve a activar el botón |
+
+### Qué no está cubierto, y por qué
+
+El tiempo de testing se ha dedicado a la lógica que más se reutiliza y al punto de entrada de la aplicación. Quedan fuera, como siguiente paso:
+
+- **Controladores y middleware de autenticación:** necesitan simular las bases de datos o levantar una de pruebas, por ejemplo con Supertest y una base de datos efímera.
+- **Resto de componentes y páginas** del frontend.
+- **Tests de extremo a extremo (E2E)**, por ejemplo con Playwright, que recorran el flujo completo de una orden en el navegador.
+
+Mientras tanto, cada funcionalidad se ha **probado a mano en producción**, también desde el móvil, al terminarla, con un repaso completo al final del proyecto.
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
