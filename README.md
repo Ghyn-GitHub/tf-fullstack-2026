@@ -912,7 +912,154 @@ Cada proyecto tiene sus propios scripts. Se ejecutan con `npm run <script>` desd
 
 ## API REST
 
-<!-- TODO -->
+La API tiene **29 endpoints**, documentados con OpenAPI 3, y se pueden probar desde el navegador en **[Swagger](https://argos-api-izpa.onrender.com/api/docs)**.
+
+| | |
+| --- | --- |
+| **URL base** | `https://argos-api-izpa.onrender.com/api` (en local, `http://localhost:3000/api`) |
+| **Formato** | JSON en las peticiones y en las respuestas |
+| **Autenticación** | Cabecera `Authorization: Bearer <token>`, en todos los endpoints salvo `login` y `health` |
+
+### Endpoints
+
+<details open>
+<summary><strong>Sistema y autenticación</strong></summary>
+
+| Método | Ruta | Descripción | Auth |
+| --- | --- | --- | :---: |
+| `GET` | `/health` | Comprueba que la API está en marcha | No |
+| `POST` | `/auth/login` | Inicia sesión y devuelve el token y el usuario | No |
+| `GET` | `/auth/me` | Devuelve el usuario de la sesión actual | Sí |
+| `GET` | `/dashboard` | Indicadores del panel y órdenes que requieren atención | Sí |
+
+</details>
+
+<details open>
+<summary><strong>Edificios</strong></summary>
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `GET` | `/buildings` | Listado paginado, con búsqueda y ordenación |
+| `GET` | `/buildings/:id` | Detalle del edificio |
+| `POST` | `/buildings` | Crea un edificio |
+| `PUT` | `/buildings/:id` | Actualiza un edificio |
+| `DELETE` | `/buildings/:id` | Elimina un edificio sin ascensores |
+
+</details>
+
+<details open>
+<summary><strong>Ascensores</strong></summary>
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `GET` | `/elevators` | Listado paginado, con búsqueda, filtros y ordenación |
+| `GET` | `/elevators/:id` | Detalle del ascensor |
+| `GET` | `/elevators/:id/history` | Ficha del ascensor y sus órdenes, paginadas y con su parte |
+| `POST` | `/elevators` | Crea un ascensor dentro de un edificio |
+| `PUT` | `/elevators/:id` | Actualiza un ascensor |
+| `DELETE` | `/elevators/:id` | Elimina un ascensor sin órdenes |
+
+</details>
+
+<details open>
+<summary><strong>Técnicos</strong></summary>
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `GET` | `/technicians` | Listado paginado, con búsqueda, filtro por estado y ordenación |
+| `GET` | `/technicians/:id` | Detalle del técnico |
+| `POST` | `/technicians` | Crea un técnico |
+| `PUT` | `/technicians/:id` | Actualiza un técnico, también para activarlo o desactivarlo |
+| `DELETE` | `/technicians/:id` | Elimina un técnico sin órdenes |
+
+</details>
+
+<details open>
+<summary><strong>Órdenes de trabajo y partes</strong></summary>
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `GET` | `/work-orders` | Listado paginado, con filtros y ordenación |
+| `GET` | `/work-orders/:id` | Detalle de la orden |
+| `POST` | `/work-orders` | Crea una orden (estado inicial: pendiente) |
+| `PUT` | `/work-orders/:id` | Actualiza una orden que no esté completada |
+| `PATCH` | `/work-orders/:id/start` | Pasa una orden de pendiente a en curso |
+| `DELETE` | `/work-orders/:id` | Elimina una orden pendiente |
+| `GET` | `/work-orders/:id/template` | Plantilla de checklist que corresponde a la orden |
+| `POST` | `/work-orders/:id/report` | Registra el parte y completa la orden |
+| `GET` | `/work-orders/:id/report` | Parte de una orden completada |
+
+</details>
+
+### Paginación, búsqueda, filtros y ordenación
+
+Los listados aceptan estos parámetros en la *query string*:
+
+| Parámetro | Disponible en | Valores |
+| --- | --- | --- |
+| `page` | Todos los listados | Número de página. Por defecto, `1` |
+| `limit` | Todos los listados | Resultados por página. Por defecto `10`, máximo `50` |
+| `search` | Edificios, ascensores, técnicos | Edificios: nombre o dirección · Ascensores: código · Técnicos: nombre o email. No distingue mayúsculas |
+| `type` | Ascensores, órdenes | `electric` / `hydraulic` · `preventive` / `breakdown` |
+| `buildingId` | Ascensores | Solo los ascensores de ese edificio |
+| `active` | Técnicos | `true` / `false` |
+| `status` | Órdenes | `pending` / `in_progress` / `completed` |
+| `technicianId`, `elevatorId` | Órdenes | Solo las órdenes de ese técnico o ascensor |
+| `overdue` | Órdenes | `true`: solo las vencidas, es decir, abiertas y con la fecha programada ya pasada |
+| `sort` | Todos los listados | Edificios: `name`, `postalCode`, `createdAt` · Ascensores: `code`, `type`, `createdAt` · Técnicos: `name`, `email`, `createdAt` · Órdenes: `scheduledDate`, `createdAt`, `status` |
+| `order` | Todos los listados | `asc` (por defecto) / `desc` |
+
+Ejemplo: órdenes de avería vencidas, de la más reciente a la más antigua.
+
+```http
+GET /api/work-orders?type=breakdown&overdue=true&sort=scheduledDate&order=desc&page=1&limit=10
+```
+
+Todos los listados responden con el mismo formato:
+
+```json
+{
+  "data": [ "… resultados de la página …" ],
+  "pagination": { "page": 1, "limit": 10, "total": 23, "totalPages": 3 }
+}
+```
+
+### Códigos de estado y errores
+
+| Código | Cuándo |
+| --- | --- |
+| `200 OK` / `201 Created` | Lectura o actualización correcta / recurso creado |
+| `204 No Content` | Borrado correcto |
+| `400 Bad Request` | Datos o parámetros no válidos |
+| `401 Unauthorized` | Falta el token, no es válido o ha caducado |
+| `403 Forbidden` | El usuario no tiene permiso |
+| `404 Not Found` | El recurso o la ruta no existen |
+| `409 Conflict` | La operación incumple una [regla de negocio](#reglas-de-negocio) o duplica un valor único |
+| `500 Internal Server Error` | Error inesperado. No se exponen detalles internos |
+
+Todos los errores tienen el mismo formato. Cuando el fallo es de validación, se añade el detalle por campo:
+
+```json
+{
+  "message": "Datos no válidos",
+  "errors": [
+    { "field": "postalCode", "message": "Validation is on postalCode failed" }
+  ]
+}
+```
+
+### Probarla desde la terminal
+
+```bash
+# 1. Iniciar sesión y copiar el token de la respuesta
+curl -X POST https://argos-api-izpa.onrender.com/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@argos.com","password":"BORzYjVZ24GuB-Mwexx_N2Ei"}'
+
+# 2. Usar el token en cualquier endpoint protegido
+curl https://argos-api-izpa.onrender.com/api/buildings?search=mirador \
+  -H "Authorization: Bearer <token>"
+```
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
