@@ -887,7 +887,26 @@ Entra en http://localhost:5173 con el `SEED_ADMIN_EMAIL` y el `SEED_ADMIN_PASSWO
 
 ## Scripts disponibles
 
-<!-- TODO -->
+Cada proyecto tiene sus propios scripts. Se ejecutan con `npm run <script>` desde su carpeta (`npm start` y `npm test` no necesitan `run`).
+
+### Backend (`server/`)
+
+| Script | Comando | Qué hace |
+| --- | --- | --- |
+| `npm run dev` | `nodemon server.js` | Arranca la API en modo desarrollo y la reinicia al guardar cambios |
+| `npm start` | `node server.js` | Arranca la API en modo producción. Es el que usa Render |
+| `npm run seed:reset` | `node seed/seed.js` | **Borra** las dos bases de datos, crea las tablas y carga los datos de ejemplo |
+| `npm test` | `jest` | Ejecuta los tests unitarios del backend |
+
+### Frontend (`client/`)
+
+| Script | Comando | Qué hace |
+| --- | --- | --- |
+| `npm run dev` | `vite` | Arranca el servidor de desarrollo en http://localhost:5173, con recarga en caliente |
+| `npm run build` | `vite build` | Genera la versión de producción en `dist/`. Es el que usa Render |
+| `npm run preview` | `vite preview` | Sirve en local el contenido de `dist/` para probar la build antes de desplegar |
+| `npm run lint` | `eslint .` | Analiza el código con ESLint |
+| `npm test` | `vitest run` | Ejecuta los tests del frontend una sola vez |
 
 <p align="right"><a href="#índice">Volver al índice ↑</a></p>
 
